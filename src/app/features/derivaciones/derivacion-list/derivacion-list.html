@@ -27,7 +27,7 @@
           <span>Padrón en PDF</span>
         </button>
         <button mat-menu-item (click)="exportarDerivaciones('EXCEL')">
-          <mat-icon style="color: #2e7d32;">table_view</mat-icon>
+          <mat-icon class="s-text-success">table_view</mat-icon>
           <span>Padrón en Excel (.xlsx)</span>
         </button>
       </mat-menu>
@@ -36,7 +36,6 @@
 </header>
 
 <div class="filtros">
-  <!-- Selector de Bandeja -->
   <mat-form-field appearance="outline" class="filtro-bandeja">
     <mat-label>Bandeja</mat-label>
     <mat-select [value]="bandeja()" (selectionChange)="cambiarBandeja($event.value)">
@@ -45,14 +44,12 @@
     </mat-select>
   </mat-form-field>
 
-  <!-- Buscador general -->
   <mat-form-field appearance="outline" class="buscar">
     <mat-label>Buscar por código o detalle</mat-label>
-    <input matInput [value]="filtro().texto" (input)="cambiar({ texto: $any($event.target).value })" placeholder="Ej. INC-2026-001..." />
+    <input matInput [value]="filtro().texto" #textoInput (input)="cambiar({ texto: textoInput.value })" placeholder="Ej. INC-2026-001..." />
     <mat-icon matSuffix>search</mat-icon>
   </mat-form-field>
 
-  <!-- Filtros específicos cuando está en PENDIENTES -->
   @if (bandeja() === 'PENDIENTES') {
     <mat-form-field appearance="outline" class="filtro-select">
       <mat-label>Gravedad</mat-label>
@@ -76,10 +73,8 @@
 </div>
 
 <div class="contenedor-tabla">
-  <!-- ================= TABLA 1: PENDIENTES DE DERIVAR ================= -->
   @if (bandeja() === 'PENDIENTES') {
     <table mat-table [dataSource]="pendientesPaginados()">
-      <!-- Código Caso -->
       <ng-container matColumnDef="codigo">
         <th mat-header-cell *matHeaderCellDef>Código Caso</th>
         <td mat-cell *matCellDef="let i" class="col-codigo">
@@ -87,29 +82,23 @@
         </td>
       </ng-container>
 
-      <!-- Fecha Hecho -->
       <ng-container matColumnDef="fecha">
         <th mat-header-cell *matHeaderCellDef>Fecha Hecho</th>
         <td mat-cell *matCellDef="let i">{{ i.fechaOcurrencia | date: 'dd/MM/yyyy HH:mm' }}</td>
       </ng-container>
 
-      <!-- Tipo Incidencia -->
       <ng-container matColumnDef="tipo">
         <th mat-header-cell *matHeaderCellDef>Tipo</th>
         <td mat-cell *matCellDef="let i">{{ i.tipoIncidenciaNombre }}</td>
       </ng-container>
 
-      <!-- Gravedad -->
       <ng-container matColumnDef="gravedad">
         <th mat-header-cell *matHeaderCellDef>Gravedad</th>
         <td mat-cell *matCellDef="let i">
-          <span class="chip-gravedad" [ngClass]="i.gravedad?.toLowerCase()">
-            {{ i.gravedad?.replace('_', ' ') }}
-          </span>
+          <app-gravedad-chip [valor]="i.gravedad" />
         </td>
       </ng-container>
 
-      <!-- Plazo Transcurrido -->
       <ng-container matColumnDef="plazo">
         <th mat-header-cell *matHeaderCellDef>Transcurrido</th>
         <td mat-cell *matCellDef="let i">
@@ -121,7 +110,6 @@
         </td>
       </ng-container>
 
-      <!-- Alertas -->
       <ng-container matColumnDef="alertas">
         <th mat-header-cell *matHeaderCellDef></th>
         <td mat-cell *matCellDef="let i">
@@ -131,7 +119,6 @@
         </td>
       </ng-container>
 
-      <!-- Acciones -->
       <ng-container matColumnDef="acciones">
         <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
         <td mat-cell *matCellDef="let i" class="col-acciones">
@@ -160,10 +147,8 @@
     </table>
   }
 
-  <!-- ================= TABLA 2: CASOS DERIVADOS ================= -->
   @else {
     <table mat-table [dataSource]="derivadasPaginadas()">
-      <!-- Código Caso -->
       <ng-container matColumnDef="codigo">
         <th mat-header-cell *matHeaderCellDef>Código Caso</th>
         <td mat-cell *matCellDef="let d" class="col-codigo">
@@ -171,7 +156,6 @@
         </td>
       </ng-container>
 
-      <!-- Código SíSeVe -->
       <ng-container matColumnDef="codigoSiseve">
         <th mat-header-cell *matHeaderCellDef>Código SíSeVe</th>
         <td mat-cell *matCellDef="let d">
@@ -179,19 +163,16 @@
         </td>
       </ng-container>
 
-      <!-- Fecha Derivación -->
       <ng-container matColumnDef="fechaReporte">
         <th mat-header-cell *matHeaderCellDef>Fecha Derivación</th>
         <td mat-cell *matCellDef="let d">{{ d.fechaReporteSiseve | date: 'dd/MM/yyyy HH:mm' }}</td>
       </ng-container>
 
-      <!-- Derivado por -->
       <ng-container matColumnDef="derivadoPor">
         <th mat-header-cell *matHeaderCellDef>Derivado por</th>
         <td mat-cell *matCellDef="let d">{{ d.derivadoPor ?? '—' }}</td>
       </ng-container>
 
-      <!-- Observaciones -->
       <ng-container matColumnDef="observaciones">
         <th mat-header-cell *matHeaderCellDef>Observaciones</th>
         <td mat-cell *matCellDef="let d" class="col-obs">{{ d.observacionesSiseve || 'Sin observaciones' }}</td>
@@ -217,7 +198,6 @@
   />
 </div>
 
-<!-- ================= MODAL DE EVALUACIÓN ================= -->
 @if (casoAEvaluar(); as ev) {
   <div class="overlay">
     <div class="dialog">
@@ -237,7 +217,6 @@
   </div>
 }
 
-<!-- ================= MODAL DE DERIVACIÓN ================= -->
 @if (casoADerivar(); as caso) {
   <div class="overlay">
     <div class="dialog">
@@ -256,7 +235,7 @@
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Modo de Derivación</mat-label>
           <mat-select formControlName="modoDerivacion">
-            <mat-option value="MANUAL_PORTAL">Registro manual en portal SíSeVe</mat-option>
+            <mat-option value="MANUAL">Registro manual en portal SíSeVe</mat-option>
             <mat-option value="OFICIO_UGEL">Elevación mediante Oficio UGEL</mat-option>
             <mat-option value="OTRO">Otro canal formal</mat-option>
           </mat-select>

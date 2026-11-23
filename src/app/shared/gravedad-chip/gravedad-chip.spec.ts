@@ -6,13 +6,12 @@ describe('GravedadChip', () => {
   let fixture: ComponentFixture<GravedadChip>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [GravedadChip],
-    }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [GravedadChip] }).compileComponents();
 
     fixture = TestBed.createComponent(GravedadChip);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.componentRef.setInput('valor', 'LEVE');
+    fixture.detectChanges();
   });
 
   it('should create', () => {

@@ -1,1 +1,55 @@
-<p>asignar-responsable-dialog works!</p>
+<h2 mat-dialog-title>
+  <mat-icon>{{ data.esReasignacion ? 'swap_horiz' : 'person_add' }}</mat-icon>
+  {{ data.esReasignacion ? 'Reasignar Responsable del Caso' : 'Asignar Responsable del Caso' }}
+</h2>
+
+<mat-dialog-content>
+  <p class="dialog-desc">
+    {{ data.esReasignacion
+      ? 'Busca al nuevo Psicólogo o Tutor por su nombre o documento.'
+      : 'Selecciona al docente tutor o psicólogo que liderará el caso. Al asignar, el caso pasará a EN INVESTIGACIÓN.' }}
+  </p>
+
+  <form [formGroup]="form" class="formulario">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Buscar Docente / Psicólogo</mat-label>
+      <input
+        matInput
+        formControlName="usuario"
+        [matAutocomplete]="auto"
+        placeholder="Escribe nombres, apellidos o DNI..."
+      />
+      <mat-icon matSuffix>search</mat-icon>
+      <mat-autocomplete #auto="matAutocomplete" [displayWith]="mostrar">
+        @for (u of opciones(); track u.id) {
+          <mat-option [value]="u">
+            <div class="opcion-usuario">
+              <strong>{{ u.apellidos }}, {{ u.nombres }}</strong>
+              <small>{{ u.dni }} · {{ u.rol.nombre }}</small>
+            </div>
+          </mat-option>
+        }
+      </mat-autocomplete>
+      @if (form.controls.usuario.hasError('seleccion') && form.controls.usuario.touched) {
+        <mat-error>Debes seleccionar un usuario de la lista desplegable</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Motivo de la asignación (opcional)</mat-label>
+      <textarea
+        matInput
+        formControlName="motivo"
+        rows="3"
+        placeholder="Justificación o indicación para el expediente..."
+      ></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancelar</button>
+  <button mat-flat-button color="primary" (click)="confirmar()" [disabled]="form.invalid">
+    {{ data.esReasignacion ? 'Reasignar' : 'Asignar' }}
+  </button>
+</mat-dialog-actions>

@@ -7,9 +7,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 
 import { CATEGORIAS_SISEVE, CategoriaSiseve, GRAVEDADES, Gravedad } from '../../../core/models/enums';
-import { TipoIncidencia, TipoIncidenciaRequest } from '../../../core/models/tipo-incidencia.models';
+import { TipoIncidenciaResponseDto, TipoIncidenciaRequestDto } from '../../../core/models/dtos/tipos-incidencia';
 import { TipoIncidenciaApi } from '../../../core/services/tipo-incidencia-api';
 import { AlertService } from '../../../core/services/alert.service';
+import { mensajeDeError } from '../../../core/utils/api-error';
 
 @Component({
   selector: 'app-tipo-incidencia-form',
@@ -31,7 +32,7 @@ export class TipoIncidenciaForm {
   private readonly ref = inject(MatDialogRef<TipoIncidenciaForm>);
   private readonly alert = inject(AlertService);
 
-  readonly datos = inject<TipoIncidencia | null>(MAT_DIALOG_DATA);
+  readonly datos = inject<TipoIncidenciaResponseDto | null>(MAT_DIALOG_DATA);
 
   readonly categorias = CATEGORIAS_SISEVE;
   readonly gravedades = GRAVEDADES;
@@ -70,7 +71,7 @@ export class TipoIncidenciaForm {
     this.guardando.set(true);
     const v = this.form.getRawValue();
 
-    const dto: TipoIncidenciaRequest = {
+    const dto: TipoIncidenciaRequestDto = {
       nombre: v.nombre.trim(),
       categoriaSiseve: v.categoriaSiseve as CategoriaSiseve,
       gravedadBase: v.gravedadBase,
@@ -85,7 +86,6 @@ export class TipoIncidenciaForm {
       next: () => {
         this.guardando.set(false);
 
-        // Notificación de éxito con SweetAlert2
         this.alert.exito(
           this.datos ? 'Tipo actualizado' : 'Tipo registrado',
           `"${dto.nombre}" fue guardado exitosamente en el catálogo.`
@@ -95,13 +95,8 @@ export class TipoIncidenciaForm {
       },
       error: (err) => {
         this.guardando.set(false);
-        const errorMsg =
-          err?.error?.message ??
-          err?.error?.mensaje ??
-          err?.message ??
-          'Ocurrió un error al guardar el tipo de incidencia.';
+        const errorMsg = mensajeDeError(err, 'Ocurrió un error al guardar el tipo de incidencia.');
 
-        // Modal de error de SweetAlert2 (ej. 409 conflicto si el nombre ya existe)
         this.alert.error(errorMsg, 'Error al guardar');
       },
     });

@@ -8,20 +8,20 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatDividerModule } from '@angular/material/divider';
 import { Auth } from '../../core/auth/auth';
-import { Rol } from '../../core/auth/auth.models';
+import { ROL_NOMBRE_LABELS, RolNombre } from '../../core/models/enums';
 
 export interface MenuItem {
   label: string;
   icon: string;
   ruta: string;
-  roles: Rol[];
+  roles: RolNombre[];
   seccion?: string;
 }
 
-const ROL_ADMIN: Rol[] = ['ROLE_ADMINISTRADOR'];
-const ROL_TUTOR: Rol[] = ['ROLE_TUTOR'];
-const ADMIN_Y_TUTOR: Rol[] = ['ROLE_ADMINISTRADOR', 'ROLE_TUTOR'];
-const TODOS_LOS_ROLES: Rol[] = ['ROLE_ADMINISTRADOR', 'ROLE_TUTOR', 'ROLE_PSICOLOGO'];
+const ROL_ADMIN: RolNombre[] = ['ROLE_ADMINISTRADOR'];
+const ROL_TUTOR: RolNombre[] = ['ROLE_TUTOR'];
+const ADMIN_Y_TUTOR: RolNombre[] = ['ROLE_ADMINISTRADOR', 'ROLE_TUTOR'];
+const TODOS_LOS_ROLES: RolNombre[] = ['ROLE_ADMINISTRADOR', 'ROLE_TUTOR', 'ROLE_PSICOLOGO'];
 
 export const MENU_ITEMS: MenuItem[] = [
   // --- Convivencia Escolar ---
@@ -35,7 +35,7 @@ export const MENU_ITEMS: MenuItem[] = [
 
   // --- Reportes y SíSeVe ---
   { label: 'Derivaciones SíSeVe', icon: 'send', ruta: '/derivaciones', roles: ROL_ADMIN, seccion: 'Reportes y SíSeVe' },
-  { label: 'Indicadores', icon: 'dashboard', ruta: '/dashboard', roles: ROL_ADMIN, seccion: 'Reportes y SíSeVe' },
+  { label: 'Dashboard', icon: 'dashboard', ruta: '/dashboard', roles: ROL_ADMIN, seccion: 'Reportes y SíSeVe' },
   /*{ label: 'Reportes', icon: 'assessment', ruta: '/reportes', roles: ROL_ADMIN, seccion: 'Reportes y SíSeVe' },*/
 
   // --- Configuración y Administración ---
@@ -66,14 +66,8 @@ export class MainLayout {
   readonly auth = inject(Auth);
   readonly expandido = signal(true);
 
-  // Obtiene el rol único normalizado
-  readonly rolActual = computed<Rol | null>(() => {
-    const rawRol = (this.auth.usuario() as any)?.rol;
-    if (!rawRol) return null;
-    return typeof rawRol === 'object' ? rawRol.nombre : rawRol;
-  });
+  readonly rolActual = computed<RolNombre | null>(() => this.auth.usuario()?.rol?.nombre ?? null);
 
-  // Filtra los ítems según el rol del usuario
   readonly items = computed(() => {
     const miRol = this.rolActual();
     if (!miRol) return [];
@@ -90,15 +84,7 @@ export class MainLayout {
   });
 
   readonly rolDisplay = computed(() => {
-    switch (this.rolActual()) {
-      case 'ROLE_ADMINISTRADOR':
-        return 'Administrador';
-      case 'ROLE_PSICOLOGO':
-        return 'Psicólogo';
-      case 'ROLE_TUTOR':
-        return 'Tutor';
-      default:
-        return 'Personal';
-    }
+    const rol = this.rolActual();
+    return rol ? ROL_NOMBRE_LABELS[rol] : 'Personal';
   });
 }

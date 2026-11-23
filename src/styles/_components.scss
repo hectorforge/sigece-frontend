@@ -1,0 +1,194 @@
+// ============================================================================
+// SIGECE - Patrones de página compartidos
+// Clases usadas por las vistas de listado, formularios y paneles.
+// Los valores visuales provienen de styles/_variables.scss.
+// ============================================================================
+
+/* ── Cabecera de página ── */
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sigece-space-md);
+  margin-bottom: var(--sigece-space-lg);
+  flex-wrap: wrap;
+}
+
+.titulos h2 {
+  margin: 0;
+  font-size: var(--sigece-font-size-xl);
+  font-weight: var(--sigece-font-weight-semibold);
+  color: var(--sigece-color-text-on-surface);
+}
+
+.subtitulo {
+  margin: var(--sigece-space-xs) 0 0 0;
+  font-size: var(--sigece-font-size-sm);
+  color: var(--sigece-color-text-muted);
+}
+
+.espacio {
+  flex: 1 1 auto;
+}
+
+.acciones-cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--sigece-space-sm);
+  flex-wrap: wrap;
+}
+
+/* ── Barra de filtros ── */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sigece-space-md);
+  margin-bottom: var(--sigece-space-md);
+}
+
+.filtros .buscar {
+  flex: 1 1 300px;
+  min-width: 240px;
+  max-width: 480px;
+}
+
+.filtros mat-form-field {
+  flex: 1 1 140px;
+  min-width: 140px;
+}
+
+/* ── Cápsula de filtro por año (alineada con mat-form-field) ── */
+.control-anio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sigece-space-sm);
+  height: 56px;
+  padding: 0 var(--sigece-space-md);
+  border-radius: var(--sigece-radius-sm);
+  border: 1px solid rgba(0, 0, 0, 0.38);
+  background: var(--sigece-color-surface);
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.control-anio.activo {
+  border-color: var(--sigece-color-primary);
+  background-color: var(--sigece-color-primary-light);
+}
+
+.campo-anio {
+  width: 70px;
+  height: 36px;
+  padding: 0 var(--sigece-space-sm);
+  border: 1px solid #cbd5e1;
+  border-radius: var(--sigece-radius-md);
+  font-size: var(--sigece-font-size-sm);
+  font-weight: var(--sigece-font-weight-semibold);
+  color: var(--sigece-color-text-on-surface);
+  background: var(--sigece-color-surface);
+  outline: none;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.campo-anio:focus {
+  border-color: var(--sigece-color-primary);
+  box-shadow: 0 0 0 2px rgb(37 99 235 / 0.15);
+}
+
+.campo-anio:disabled {
+  background: var(--sigece-color-background);
+  color: #94a3b8;
+  border-color: var(--sigece-color-border);
+  cursor: not-allowed;
+}
+
+/* ── Contenedor de tabla ── */
+.contenedor-tabla {
+  background: var(--sigece-color-surface);
+  border: 1px solid var(--sigece-color-border);
+  border-radius: var(--sigece-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--sigece-shadow-sm);
+}
+
+.contenedor-tabla table {
+  width: 100%;
+}
+
+.contenedor-tabla mat-paginator {
+  border-top: 1px solid var(--sigece-color-divider);
+}
+
+.col-acciones {
+  white-space: nowrap;
+  text-align: right;
+  padding-right: var(--sigece-space-md);
+}
+
+.btn-accion {
+  color: var(--sigece-color-text-secondary);
+  transition: all 0.2s ease;
+}
+
+.btn-accion:hover {
+  background: var(--sigece-color-background);
+}
+
+/* ── Chip de estado activo/inactivo ── */
+.chip-estado {
+  display: inline-block;
+  padding: 3px var(--sigece-space-md);
+  border-radius: var(--sigece-radius-full);
+  font-size: var(--sigece-font-size-xs);
+  font-weight: var(--sigece-font-weight-semibold);
+  background: var(--sigece-color-success-light);
+  color: var(--sigece-color-success);
+}
+
+.chip-estado.inactivo {
+  background: var(--sigece-color-background);
+  color: var(--sigece-color-text-muted);
+}
+
+/* ── Fila vacía y datos ausentes ── */
+.vacio {
+  text-align: center;
+  padding: var(--sigece-space-xl) var(--sigece-space-md);
+  color: var(--sigece-color-text-muted);
+  font-size: var(--sigece-font-size-sm);
+}
+
+.sin-dato,
+.sin {
+  color: #94a3b8;
+  font-size: var(--sigece-font-size-xs);
+}
+
+/* ── Banner de error de formulario ── */
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sigece-space-sm);
+  background-color: var(--sigece-color-error-light);
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: var(--sigece-space-sm) var(--sigece-space-md);
+  border-radius: var(--sigece-radius-md);
+  margin-bottom: var(--sigece-space-md);
+  font-size: var(--sigece-font-size-sm);
+  font-weight: var(--sigece-font-weight-medium);
+}
+
+/* ── Utilitarios de layout ── */
+.w-full {
+  width: 100%;
+}
+
+/* ── Utilitarios de texto ── */
+.s-text-success { color: var(--sigece-color-success); }
+.s-text-error { color: var(--sigece-color-error); }
+.s-text-warning { color: var(--sigece-color-warning); }
+.s-text-muted { color: var(--sigece-color-text-muted); }

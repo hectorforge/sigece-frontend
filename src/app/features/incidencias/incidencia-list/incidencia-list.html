@@ -5,7 +5,7 @@
       Gestión, seguimiento y Libro Oficial de Incidencias de convivencia escolar (D.S. N.° 004-2018-MINEDU).
     </p>
   </div>
-  
+
   <span class="espacio"></span>
 
   <div class="acciones-cabecera">
@@ -27,7 +27,7 @@
           <span>Libro en PDF</span>
         </button>
         <button mat-menu-item (click)="exportarLibro('EXCEL')">
-          <mat-icon style="color: #2e7d32;">table_view</mat-icon>
+          <mat-icon class="s-text-success">table_view</mat-icon>
           <span>Libro en Excel (.xlsx)</span>
         </button>
       </mat-menu>
@@ -44,41 +44,39 @@
 <div class="filtros">
   <mat-form-field appearance="outline" class="buscar" subscriptSizing="dynamic">
     <mat-label>Buscar por código o estudiante</mat-label>
-    <input matInput placeholder="Ej. INC-2026-001 o Juan Pérez" (input)="cambiar({ texto: $any($event.target).value })" />
+    <input matInput placeholder="Ej. INC-2026-001 o Juan Pérez" #terminoInput (input)="cambiar({ termino: terminoInput.value })" />
     <mat-icon matSuffix>search</mat-icon>
   </mat-form-field>
 
-  <!-- Cápsula integrada para filtrar por año -->
   <div class="control-anio" [class.activo]="filtrarPorAnio()">
-    <mat-checkbox 
-      [checked]="filtrarPorAnio()" 
-      (change)="toggleFiltroAnio($event.checked)">
+    <mat-checkbox [checked]="filtrarPorAnio()" (change)="toggleFiltroAnio($event.checked)">
       Por año:
     </mat-checkbox>
-    <input 
+    <input
       class="campo-anio"
-      type="number" 
-      [value]="anioFiltro()" 
+      type="number"
+      [value]="anioFiltro()"
       [disabled]="!filtrarPorAnio()"
-      (change)="cambiarAnio($any($event.target).value)"
-      (keyup.enter)="cambiarAnio($any($event.target).value)" 
-      placeholder="2026"
-      min="2000" 
-      max="2100" />
+      #anioInput (change)="cambiarAnio(anioInput.value)"
+      (keyup.enter)="cambiarAnio(anioInput.value)"
+      [attr.placeholder]="anioActual"
+      min="2000"
+      max="2100"
+    />
   </div>
 
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <mat-label>Desde</mat-label>
     <input matInput type="date" [value]="filtro().fechaDesde"
       [readonly]="filtrarPorAnio()"
-      (change)="cambiar({ fechaDesde: $any($event.target).value })" />
+      #desdeInput (change)="cambiar({ fechaDesde: desdeInput.value })" />
   </mat-form-field>
 
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <mat-label>Hasta</mat-label>
     <input matInput type="date" [value]="filtro().fechaHasta"
       [readonly]="filtrarPorAnio()"
-      (change)="cambiar({ fechaHasta: $any($event.target).value })" />
+      #hastaInput (change)="cambiar({ fechaHasta: hastaInput.value })" />
   </mat-form-field>
 
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -86,7 +84,7 @@
     <mat-select (selectionChange)="cambiar({ gravedad: $event.value })" value="">
       <mat-option value="">Todas</mat-option>
       @for (g of gravedades; track g) {
-        <mat-option [value]="g">{{ g.replace('_', ' ') }}</mat-option>
+        <mat-option [value]="g">{{ gravedadLabels[g] }}</mat-option>
       }
     </mat-select>
   </mat-form-field>
@@ -96,7 +94,7 @@
     <mat-select (selectionChange)="cambiar({ estado: $event.value })" value="">
       <mat-option value="">Todos</mat-option>
       @for (e of estados; track e) {
-        <mat-option [value]="e">{{ e.replaceAll('_', ' ') }}</mat-option>
+        <mat-option [value]="e">{{ estadoLabels[e] }}</mat-option>
       }
     </mat-select>
   </mat-form-field>
@@ -123,7 +121,7 @@
 
     <ng-container matColumnDef="tipo">
       <th mat-header-cell *matHeaderCellDef>Tipo</th>
-      <td mat-cell *matCellDef="let i">{{ i.tipo }}</td>
+      <td mat-cell *matCellDef="let i">{{ i.tipoIncidenciaNombre }}</td>
     </ng-container>
 
     <ng-container matColumnDef="gravedad">
@@ -139,19 +137,10 @@
     <ng-container matColumnDef="responsable">
       <th mat-header-cell *matHeaderCellDef>Responsable</th>
       <td mat-cell *matCellDef="let i">
-        @if (i.responsable) {
-          {{ i.responsable }}
+        @if (i.responsableNombre) {
+          {{ i.responsableNombre }}
         } @else {
           <span class="sin">Sin asignar</span>
-        }
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="alertas">
-      <th mat-header-cell *matHeaderCellDef></th>
-      <td mat-cell *matCellDef="let i">
-        @if (i.reincidencia) {
-          <mat-icon class="reinc" matTooltip="Caso con reincidencia">warning</mat-icon>
         }
       </td>
     </ng-container>
@@ -176,8 +165,8 @@
 
   <mat-paginator
     [length]="resultado()?.totalElements ?? 0"
-    [pageSize]="filtro().tamano"
-    [pageIndex]="filtro().pagina"
+    [pageSize]="filtro().size"
+    [pageIndex]="filtro().page"
     [pageSizeOptions]="[5, 10, 25]"
     (page)="paginar($event)"
   />

@@ -1,0 +1,41 @@
+.forbidden {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--sigece-space-sm);
+  padding: var(--sigece-space-xxl) var(--sigece-space-md);
+  background: var(--sigece-color-surface);
+  border: 1px solid var(--sigece-color-border);
+  border-radius: var(--sigece-radius-lg);
+  box-shadow: var(--sigece-shadow-sm);
+}
+
+.forbidden-icono {
+  font-size: 3rem;
+  width: 3rem;
+  height: 3rem;
+  color: var(--sigece-color-warning);
+}
+
+.forbidden h1 {
+  margin: 0;
+  font-size: var(--sigece-font-size-xxl);
+  font-weight: var(--sigece-font-weight-bold);
+  color: var(--sigece-color-text-primary);
+}
+
+.forbidden h2 {
+  margin: 0;
+  font-size: var(--sigece-font-size-lg);
+  font-weight: var(--sigece-font-weight-semibold);
+  color: var(--sigece-color-text-secondary);
+}
+
+.forbidden p {
+  margin: 0 0 var(--sigece-space-md);
+  max-width: 420px;
+  color: var(--sigece-color-text-muted);
+  font-size: var(--sigece-font-size-sm);
+}

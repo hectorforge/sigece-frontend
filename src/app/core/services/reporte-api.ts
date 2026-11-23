@@ -1,139 +1,115 @@
-import { Injectable, inject } from '@angular/core';
+/**
+ * Servicio API de Reportes.
+ * Contrato: pe.gob.minedu.sigece.web.contracts.IReporteContractApi (/api/v1/reportes).
+ */
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../models/dtos/common';
 import {
-  ApiResponse,
-  TipoReporteResponse,
-  ReporteResponse,
-  ReporteFiltroRequest,
-  ExportarReporteRequest,
-  FormatoReporte
-} from '../models/reporte.models';
-import { DashboardFiltro } from '../models/dashboard.models';
+  FormatoReporte,
+  ReporteFiltroRequestDto,
+  ReporteResponseDto,
+  TipoReporteResponseDto,
+} from '../models/dtos/reportes';
+import { DashboardFiltroRequestDto } from '../models/dtos/dashboard';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class ReporteApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/v1/reportes';
+  private readonly base = `${environment.apiUrl}/reportes`;
 
-  listarTipos(): Observable<TipoReporteResponse[]> {
+  /** GET /api/v1/reportes/tipos - Catálogo de tipos de reporte disponibles. */
+  listarTipos(): Observable<TipoReporteResponseDto[]> {
     return this.http
-      .get<ApiResponse<TipoReporteResponse[]>>(`${this.baseUrl}/tipos`)
-      .pipe(map((res) => res.data));
+      .get<ApiResponse<TipoReporteResponseDto[]>>(`${this.base}/tipos`)
+      .pipe(map((res) => res.data ?? []));
   }
 
-  previsualizar(filtro: ReporteFiltroRequest): Observable<ReporteResponse> {
+  /** POST /api/v1/reportes/previsualizar - Vista previa tabular de un reporte. */
+  previsualizar(filtro: ReporteFiltroRequestDto): Observable<ReporteResponseDto> {
     return this.http
-      .post<ApiResponse<ReporteResponse>>(`${this.baseUrl}/previsualizar`, filtro)
-      .pipe(map((res) => res.data));
+      .post<ApiResponse<ReporteResponseDto>>(`${this.base}/previsualizar`, filtro)
+      .pipe(map((res) => res.data!));
   }
 
+  /** GET /api/v1/reportes/expedientes/{id} - Exporta el expediente individual de un caso. */
   exportarExpediente(
     incidenteId: string,
     formato: FormatoReporte = 'PDF',
-    anonimizar: boolean = false
+    anonimizar = false,
   ): Observable<Blob> {
-    const params = new HttpParams()
-      .set('formato', formato)
-      .set('anonimizar', anonimizar.toString());
-
-    return this.ejecutarDescarga(
-      `${this.baseUrl}/expedientes/${incidenteId}`,
+    const params = new HttpParams().set('formato', formato).set('anonimizar', String(anonimizar));
+    return this.descargar(
+      `${this.base}/expedientes/${incidenteId}`,
       params,
-      `Expediente_${incidenteId}.${formato.toLowerCase() === 'pdf' ? 'pdf' : 'xlsx'}`
+      `Expediente_${incidenteId}.${extension(formato)}`,
     );
   }
 
-  exportarLibroIncidencias(
+  /** GET /api/v1/reportes/libro-incidencias - Exporta el Libro Oficial de Incidencias. */
+  exportarLibroIncidencias(formato: FormatoReporte = 'PDF', anonimizar = false): Observable<Blob> {
+    const params = new HttpParams().set('formato', formato).set('anonimizar', String(anonimizar));
+    return this.descargar(
+      `${this.base}/libro-incidencias`,
+      params,
+      `Libro_Incidencias.${extension(formato)}`,
+    );
+  }
+
+  /** GET /api/v1/reportes/derivaciones-siseve - Exporta el padrón de derivaciones a SíSeVe. */
+  exportarDerivacionesSiseve(
     formato: FormatoReporte = 'PDF',
-    anonimizar: boolean = false
+    filtro?: DashboardFiltroRequestDto,
   ): Observable<Blob> {
-    const params = new HttpParams()
-      .set('formato', formato)
-      .set('anonimizar', anonimizar.toString());
-
-    return this.ejecutarDescarga(
-      `${this.baseUrl}/libro-incidencias`,
-      params,
-      `Libro_Incidencias.${formato.toLowerCase() === 'pdf' ? 'pdf' : 'xlsx'}`
+    return this.descargar(
+      `${this.base}/derivaciones-siseve`,
+      this.paramsConFiltros(formato, filtro),
+      `Derivaciones_Siseve.${extension(formato)}`,
     );
   }
 
-  exportarDerivacionesSiseve(formato: FormatoReporte = 'PDF'): Observable<Blob> {
-    const params = new HttpParams().set('formato', formato);
-
-    return this.ejecutarDescarga(
-      `${this.baseUrl}/derivaciones-siseve`,
-      params,
-      `Derivaciones_Siseve.${formato.toLowerCase() === 'pdf' ? 'pdf' : 'xlsx'}`
+  /** GET /api/v1/reportes/dashboard-metricas - Exporta el consolidado de métricas. */
+  exportarDashboardMetricas(
+    formato: FormatoReporte = 'PDF',
+    filtro?: DashboardFiltroRequestDto,
+  ): Observable<Blob> {
+    return this.descargar(
+      `${this.base}/dashboard-metricas`,
+      this.paramsConFiltros(formato, filtro),
+      `Metricas_Convivencia.${extension(formato)}`,
     );
   }
 
-  /**
-   * Descarga el consolidado de métricas y KPIs aplicando los filtros del dashboard.
-   */
-  exportarDashboardMetricas(formato: FormatoReporte = 'PDF', filtro?: DashboardFiltro): Observable<Blob> {
+  private paramsConFiltros(formato: FormatoReporte, filtro?: DashboardFiltroRequestDto): HttpParams {
     let params = new HttpParams().set('formato', formato);
-
-    if (filtro) {
-      if (filtro.fechaDesde?.trim()) {
-        params = params.set('fechaDesde', filtro.fechaDesde.trim());
-      }
-      if (filtro.fechaHasta?.trim()) {
-        params = params.set('fechaHasta', filtro.fechaHasta.trim());
-      }
-      if (filtro.nivel && filtro.nivel.trim() !== '') {
-        params = params.set('nivel', filtro.nivel.trim());
-      }
-      if (filtro.grado && filtro.grado.trim() !== '') {
-        params = params.set('grado', filtro.grado.trim());
-      }
-    }
-
-    return this.ejecutarDescarga(
-      `${this.baseUrl}/dashboard-metricas`,
-      params,
-      `Metricas_Convivencia.${formato.toLowerCase() === 'pdf' ? 'pdf' : 'xlsx'}`
-    );
+    if (filtro?.fechaDesde) params = params.set('fechaDesde', filtro.fechaDesde);
+    if (filtro?.fechaHasta) params = params.set('fechaHasta', filtro.fechaHasta);
+    if (filtro?.nivel) params = params.set('nivel', filtro.nivel);
+    if (filtro?.grado) params = params.set('grado', filtro.grado);
+    return params;
   }
 
-  private ejecutarDescarga(
-    url: string,
-    params: HttpParams,
-    nombrePorDefecto: string
-  ): Observable<Blob> {
-    return this.http
-      .get(url, {
-        params,
-        responseType: 'blob',
-        observe: 'response'
-      })
-      .pipe(
-        tap((res: HttpResponse<Blob>) => {
-          const nombre = this.extraerNombreArchivo(res, nombrePorDefecto);
-          if (res.body) {
-            this.forzarDescargaEnNavegador(res.body, nombre);
-          }
-        }),
-        map((res) => res.body as Blob)
-      );
+  private descargar(url: string, params: HttpParams, nombrePorDefecto: string): Observable<Blob> {
+    return this.http.get(url, { params, responseType: 'blob', observe: 'response' }).pipe(
+      tap((res: HttpResponse<Blob>) => {
+        if (res.body) {
+          this.forzarDescargaEnNavegador(res.body, this.extraerNombreArchivo(res, nombrePorDefecto));
+        }
+      }),
+      map((res) => res.body as Blob),
+    );
   }
 
   private extraerNombreArchivo(response: HttpResponse<Blob>, fallback: string): string {
     const header = response.headers.get('content-disposition');
     if (!header) return fallback;
-
     const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(header);
-    if (matches != null && matches[1]) {
-      return matches[1].replace(/['"]/g, '').trim();
-    }
-    return fallback;
+    return matches?.[1] ? matches[1].replace(/['"]/g, '').trim() : fallback;
   }
 
-  public forzarDescargaEnNavegador(blob: Blob, nombreArchivo: string): void {
+  private forzarDescargaEnNavegador(blob: Blob, nombreArchivo: string): void {
     const url = window.URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -143,4 +119,8 @@ export class ReporteApi {
     document.body.removeChild(anchor);
     window.URL.revokeObjectURL(url);
   }
+}
+
+function extension(formato: FormatoReporte): string {
+  return formato === 'PDF' ? 'pdf' : 'xlsx';
 }

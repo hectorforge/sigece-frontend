@@ -15,9 +15,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { Auth } from '../../../core/auth/auth';
 import { Nivel, NIVELES } from '../../../core/models/enums';
-import { Estudiante, EstudianteFiltro } from '../../../core/models/estudiante.models';
+import { EstudianteResponseDto, EstudianteFiltroRequestDto } from '../../../core/models/dtos/estudiantes';
 import { EstudianteApi } from '../../../core/services/estudiante-api';
 import { AlertService } from '../../../core/services/alert.service';
+import { mensajeDeError } from '../../../core/utils/api-error';
 import { EstudianteForm } from '../estudiante-form/estudiante-form';
 import { AsignarAulaDialog } from '../asignar-aula-dialog/asignar-aula-dialog';
 
@@ -51,8 +52,7 @@ export class EstudianteList {
   readonly puedeEditar = this.auth.tieneRol(['ROLE_ADMINISTRADOR']);
   readonly soloSusAulas = this.auth.tieneRol(['ROLE_TUTOR']);
 
-  // Filtros completos según EstudianteFiltroRequestDto
-  filtro = signal<EstudianteFiltro>({
+  filtro = signal<EstudianteFiltroRequestDto>({
     termino: '',
     nivel: '',
     grado: '',
@@ -79,8 +79,13 @@ export class EstudianteList {
     { initialValue: null }
   );
 
-  cambiar(parcial: Partial<EstudianteFiltro>): void {
+  cambiar(parcial: Partial<EstudianteFiltroRequestDto>): void {
     this.filtro.update((f) => ({ ...f, ...parcial, page: 0 }));
+  }
+
+  cambiarAnioEscolar(valor: string): void {
+    const anio = parseInt(valor, 10);
+    this.cambiar({ anioEscolar: isNaN(anio) ? undefined : anio });
   }
 
   limpiarFiltros(): void {
@@ -100,7 +105,7 @@ export class EstudianteList {
     this.filtro.update((f) => ({ ...f, page: e.pageIndex, size: e.pageSize }));
   }
 
-  abrirForm(est: Estudiante | null): void {
+  abrirForm(est: EstudianteResponseDto | null): void {
     this.dialog
       .open(EstudianteForm, { width: '560px', data: est })
       .afterClosed()
@@ -109,7 +114,7 @@ export class EstudianteList {
       });
   }
 
-  abrirAsignarAula(est: Estudiante): void {
+  abrirAsignarAula(est: EstudianteResponseDto): void {
     this.dialog
       .open(AsignarAulaDialog, { width: '480px', data: est })
       .afterClosed()
@@ -118,7 +123,7 @@ export class EstudianteList {
       });
   }
 
-  async alternar(e: Estudiante): Promise<void> {
+  async alternar(e: EstudianteResponseDto): Promise<void> {
     const accion = e.activo ? 'desactivar' : 'reactivar';
     const nombreCompleto = `${e.nombres} ${e.apellidos}`;
 
@@ -147,12 +152,12 @@ export class EstudianteList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        this.alert.error(err?.error?.message ?? `No se pudo ${accion} al estudiante.`);
+        this.alert.error(mensajeDeError(err, `No se pudo ${accion} al estudiante.`));
       },
     });
   }
 
-  async eliminar(e: Estudiante): Promise<void> {
+  async eliminar(e: EstudianteResponseDto): Promise<void> {
     const nombreCompleto = `${e.nombres} ${e.apellidos}`;
 
     const confirmado = await this.alert.confirmarPeligro(
@@ -172,7 +177,7 @@ export class EstudianteList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        this.alert.error(err?.error?.message ?? 'No se pudo eliminar al estudiante.');
+        this.alert.error(mensajeDeError(err, 'No se pudo eliminar al estudiante.'));
       },
     });
   }

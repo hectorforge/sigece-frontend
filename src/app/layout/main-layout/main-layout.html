@@ -8,7 +8,6 @@
   
     <span class="spacer"></span>
   
-    <!-- Usuario y Rol Único -->
     <button mat-button [matMenuTriggerFor]="menu" class="btn-usuario">
       <mat-icon>account_circle</mat-icon>
       <span class="user-name">{{ nombreUsuario() }}</span>
@@ -35,11 +34,9 @@
     <mat-sidenav mode="side" opened [class.mini]="!expandido()">
       <mat-nav-list>
         @for (item of items(); track item.ruta; let i = $index) {
-          <!-- Título de sección cuando está expandido -->
           @if (expandido() && item.seccion && (i === 0 || items()[i - 1].seccion !== item.seccion)) {
             <div class="menu-seccion-header">{{ item.seccion }}</div>
           } 
-          <!-- Divisor sutil cuando está contraído en modo mini -->
           @else if (!expandido() && (i > 0 && items()[i - 1].seccion !== item.seccion)) {
             <mat-divider class="mini-divider"></mat-divider>
           }

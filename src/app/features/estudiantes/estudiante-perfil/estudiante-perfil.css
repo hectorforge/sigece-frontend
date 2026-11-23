@@ -18,12 +18,12 @@
     margin: 0;
     font-size: 1.5rem;
     font-weight: 600;
-    color: #1e293b;
+    color: var(--sigece-color-text-on-surface);
   }
   
   .identidad .subtitulo {
     margin: 0.25rem 0 0 0;
-    color: #64748b;
+    color: var(--sigece-color-text-muted);
     font-size: 0.9rem;
   }
   
@@ -53,7 +53,7 @@
   .datos div span {
     display: block;
     font-size: 0.8rem;
-    color: #64748b;
+    color: var(--sigece-color-text-muted);
     margin-bottom: 0.25rem;
   }
   
@@ -63,7 +63,7 @@
     font-size: 0.8rem;
     font-weight: 600;
     border-radius: 9999px;
-    background-color: #dcfce7;
+    background-color: var(--sigece-color-success-light);
     color: #166534;
   }
   
@@ -73,14 +73,14 @@
   }
   
   .alerta-incidente {
-    color: #dc2626;
+    color: var(--sigece-color-error);
   }
   
   .chip-parentesco {
     display: inline-block;
     padding: 0.2rem 0.6rem;
     border-radius: 4px;
-    background-color: #f1f5f9;
+    background-color: var(--sigece-color-background);
     font-size: 0.85rem;
     font-weight: 500;
     text-transform: capitalize;
@@ -92,8 +92,8 @@
     gap: 0.25rem;
     padding: 0.2rem 0.6rem;
     border-radius: 9999px;
-    background-color: #fef3c7;
-    color: #b45309;
+    background-color: var(--sigece-color-warning-light);
+    color: var(--sigece-color-warning);
     font-size: 0.75rem;
     font-weight: 600;
   }
@@ -122,6 +122,6 @@
   .vacio {
     text-align: center;
     font-style: italic;
-    color: #64748b;
+    color: var(--sigece-color-text-muted);
     padding: 2.5rem 0 !important;
   }

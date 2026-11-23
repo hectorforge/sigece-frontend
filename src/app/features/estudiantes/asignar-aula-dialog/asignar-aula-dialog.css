@@ -1,0 +1,12 @@
+.info-actual {
+  margin-bottom: var(--sigece-space-md);
+  padding: var(--sigece-space-sm) var(--sigece-space-md);
+  background: var(--sigece-color-background);
+  border-radius: var(--sigece-radius-md);
+  font-size: var(--sigece-font-size-sm);
+}
+
+.full {
+  width: 100%;
+  margin-top: var(--sigece-space-sm);
+}

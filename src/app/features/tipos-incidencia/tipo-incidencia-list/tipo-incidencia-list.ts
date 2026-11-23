@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
+import { catchError, combineLatest, debounceTime, of, switchMap, tap } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -12,27 +12,27 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltip } from '@angular/material/tooltip';
 
 import { Auth } from '../../../core/auth/auth';
-import { 
-  CATEGORIAS_SISEVE, 
-  CATEGORIA_SISEVE_LABELS, 
-  GRAVEDADES, 
-  GRAVEDAD_LABELS,
+import {
+  CATEGORIAS_SISEVE,
+  CATEGORIA_SISEVE_LABELS,
   CategoriaSiseve,
-  Gravedad 
+  GRAVEDADES,
+  GRAVEDAD_LABELS,
+  Gravedad,
 } from '../../../core/models/enums';
-import { 
-  TipoIncidencia, 
-  TipoIncidenciaFiltroRequest 
-} from '../../../core/models/tipo-incidencia.models';
+import {
+  TipoIncidenciaFiltroRequestDto,
+  TipoIncidenciaResponseDto,
+} from '../../../core/models/dtos/tipos-incidencia';
 import { TipoIncidenciaApi } from '../../../core/services/tipo-incidencia-api';
 import { AlertService } from '../../../core/services/alert.service';
+import { mensajeDeError } from '../../../core/utils/api-error';
 import { TipoIncidenciaForm } from '../tipo-incidencia-form/tipo-incidencia-form';
 import { GravedadChip } from '../../../shared/gravedad-chip/gravedad-chip';
-import { ApiResponse } from '../../../core/models/api.models';
 
+/** Catálogo institucional de tipos de incidencia homologados con SíSeVe (CU08/CU09). */
 @Component({
   selector: 'app-tipo-incidencia-list',
-  standalone: true,
   imports: [
     MatTableModule,
     MatPaginatorModule,
@@ -42,7 +42,7 @@ import { ApiResponse } from '../../../core/models/api.models';
     MatButtonModule,
     MatIconModule,
     GravedadChip,
-    MatTooltip
+    MatTooltip,
   ],
   templateUrl: './tipo-incidencia-list.html',
   styleUrl: './tipo-incidencia-list.css',
@@ -58,136 +58,95 @@ export class TipoIncidenciaList {
   readonly gravedades = GRAVEDADES;
   readonly gravedadLabels = GRAVEDAD_LABELS;
   readonly columnas = ['nombre', 'categoria', 'gravedad', 'descripcion', 'estado', 'acciones'];
-  
-  // Matriz: solo el Administrador edita (CU08/CU09)
+
   readonly puedeEditar = this.auth.tieneRol(['ROLE_ADMINISTRADOR']);
 
-  // Filtros como signals reactivos
-  texto = signal<string>('');
-  categoria = signal<CategoriaSiseve | ''>('');
-  gravedad = signal<Gravedad | ''>('');
+  readonly filtro = signal<TipoIncidenciaFiltroRequestDto>({
+    termino: '',
+    categoriaSiseve: null,
+    gravedadBase: null,
+    page: 0,
+    size: 10,
+  });
 
-  // Paginación
-  pagina = signal<number>(0);
-  tamanioPagina = signal<number>(10);
+  private readonly recarga = signal(0);
+  readonly cargando = signal(false);
 
-  // Trigger para forzar recarga (después de crear, editar o alternar estado)
-  private readonly recarga = signal<number>(0);
-
-  // Estado de carga visual
-  cargando = signal<boolean>(false);
-
-  // Flujo reactivo que combina filtros y paginación para llamar a api.buscar(...)
-  resultado = toSignal(
-    toObservable(
-      signal({
-        texto: this.texto,
-        categoria: this.categoria,
-        gravedad: this.gravedad,
-        pagina: this.pagina,
-        tamanioPagina: this.tamanioPagina,
-        recarga: this.recarga
-      })
-    ).pipe(
+  readonly resultado = toSignal(
+    combineLatest([toObservable(this.filtro), toObservable(this.recarga)]).pipe(
       debounceTime(300),
       tap(() => this.cargando.set(true)),
-      switchMap(() => {
-        const filtro: TipoIncidenciaFiltroRequest = {
-          termino: this.texto().trim() || null,
-          categoriaSiseve: this.categoria() ? (this.categoria() as CategoriaSiseve) : null,
-          gravedadBase: this.gravedad() ? (this.gravedad() as Gravedad) : null,
-          page: this.pagina(),
-          size: this.tamanioPagina()
-        };
-
-        return this.api.buscar(filtro).pipe(
+      switchMap(([f]) =>
+        this.api.buscar(f).pipe(
           catchError(() => {
             this.alert.error('No se pudo cargar el catálogo de tipos de incidencia.');
-            return of({ data: [], meta: { totalElements: 0, totalPages: 0, pageNumber: 0, pageSize: 10 } } as unknown as ApiResponse<TipoIncidencia[]>);
-          })
-        );
-      }),
-      tap(() => this.cargando.set(false))
+            return of({ content: [] as TipoIncidenciaResponseDto[], totalElements: 0 });
+          }),
+        ),
+      ),
+      tap(() => this.cargando.set(false)),
     ),
-    { initialValue: null }
+    { initialValue: null },
   );
 
-
-    /**
-   * Obtiene la etiqueta amigable de la categoría SíSeVe con fallback seguro
-   */
   obtenerCategoriaLabel(categoria: CategoriaSiseve | string | null | undefined): string {
     if (!categoria) return '—';
     return this.categoriaLabels[categoria as CategoriaSiseve] ?? categoria.replaceAll('_', ' ');
   }
-  
+
   cambiarTexto(valor: string): void {
-    this.texto.set(valor);
-    this.pagina.set(0); // Reiniciar a la primera página al escribir
+    this.filtro.update((f) => ({ ...f, termino: valor, page: 0 }));
   }
 
-  cambiarCategoria(valor: string): void {
-    this.categoria.set(valor as CategoriaSiseve | '');
-    this.pagina.set(0); // Reiniciar a la primera página al cambiar categoría
+  cambiarCategoria(valor: CategoriaSiseve | ''): void {
+    this.filtro.update((f) => ({ ...f, categoriaSiseve: valor || null, page: 0 }));
   }
 
-  cambiarGravedad(valor: string): void {
-    this.gravedad.set(valor as Gravedad | '');
-    this.pagina.set(0); // Reiniciar a la primera página al cambiar gravedad
+  cambiarGravedad(valor: Gravedad | ''): void {
+    this.filtro.update((f) => ({ ...f, gravedadBase: valor || null, page: 0 }));
   }
 
   paginar(e: PageEvent): void {
-    this.pagina.set(e.pageIndex);
-    this.tamanioPagina.set(e.pageSize);
+    this.filtro.update((f) => ({ ...f, page: e.pageIndex, size: e.pageSize }));
   }
 
-  abrirForm(tipo: TipoIncidencia | null): void {
+  abrirForm(tipo: TipoIncidenciaResponseDto | null): void {
     this.dialog
       .open(TipoIncidenciaForm, { width: '560px', data: tipo })
       .afterClosed()
       .subscribe((ok) => {
-        if (ok) {
-          this.recarga.update((n) => n + 1);
-        }
+        if (ok) this.recarga.update((n) => n + 1);
       });
   }
 
-  async alternar(t: TipoIncidencia): Promise<void> {
+  async alternar(t: TipoIncidenciaResponseDto): Promise<void> {
     const accion = t.activo ? 'desactivar' : 'reactivar';
 
-    // Confirmación modal con AlertService (SweetAlert2)
     const confirmado = t.activo
       ? await this.alert.confirmarPeligro(
           `¿Desactivar tipo "${t.nombre}"?`,
           'El tipo ya no estará disponible para registrar nuevos incidentes, pero se conservará en el historial.',
-          'Sí, desactivar'
+          'Sí, desactivar',
         )
       : await this.alert.confirmar(
           `¿Reactivar tipo "${t.nombre}"?`,
           'El tipo volverá a estar habilitado para la clasificación de incidencias.',
-          'Sí, reactivar'
+          'Sí, reactivar',
         );
 
     if (!confirmado) return;
 
     const req$ = t.activo ? this.api.desactivar(t.id) : this.api.reactivar(t.id);
-
     req$.subscribe({
       next: () => {
         this.alert.exito(
           t.activo ? 'Tipo desactivado' : 'Tipo reactivado',
-          `"${t.nombre}" fue ${t.activo ? 'desactivado' : 'reactivado'} correctamente.`
+          `"${t.nombre}" fue ${t.activo ? 'desactivado' : 'reactivado'} correctamente.`,
         );
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        const errorMsg =
-          err?.error?.message ??
-          err?.error?.mensaje ??
-          err?.message ??
-          `No se pudo ${accion} el tipo de incidencia.`;
-
-        this.alert.error(errorMsg, 'Error al cambiar estado');
+        this.alert.error(mensajeDeError(err, `No se pudo ${accion} el tipo de incidencia.`), 'Error al cambiar estado');
       },
     });
   }

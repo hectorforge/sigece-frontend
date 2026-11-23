@@ -98,10 +98,8 @@ export class AccionDialog {
       fechaProgramada.updateValueAndValidity();
     };
 
-    // Aplicar la validación inicial.
     actualizarValidacion(tipoAccion.value);
 
-    // Actualizar la validación al cambiar el tipo de acción.
     tipoAccion.valueChanges.subscribe((tipo) => {
       actualizarValidacion(tipo);
     });

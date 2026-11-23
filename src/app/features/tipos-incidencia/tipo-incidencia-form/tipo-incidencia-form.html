@@ -4,7 +4,6 @@
 
 <mat-dialog-content>
   <form [formGroup]="form" class="col">
-    <!-- Nombre -->
     <mat-form-field appearance="outline">
       <mat-label>Nombre</mat-label>
       <input matInput formControlName="nombre" placeholder="Ej. Acoso verbal o discriminación" />
@@ -17,7 +16,6 @@
       }
     </mat-form-field>
 
-    <!-- Categoría SíSeVe -->
     <mat-form-field appearance="outline">
       <mat-label>Categoría SíSeVe</mat-label>
       <mat-select formControlName="categoriaSiseve">
@@ -30,7 +28,6 @@
       }
     </mat-form-field>
 
-    <!-- Gravedad Base -->
     <mat-form-field appearance="outline">
       <mat-label>Gravedad base</mat-label>
       <mat-select formControlName="gravedadBase">
@@ -44,7 +41,6 @@
       }
     </mat-form-field>
 
-    <!-- Descripción -->
     <mat-form-field appearance="outline">
       <mat-label>Descripción (opcional)</mat-label>
       <textarea matInput rows="3" formControlName="descripcion" placeholder="Detalles de la conducta o tipología"></textarea>

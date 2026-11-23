@@ -1,13 +1,11 @@
 <header class="cabecera">
   <div class="titulos">
-    <h2>Dashboard de Indicadores</h2>
+    <h2>Dashboard de Convivencia Escolar</h2>
     <p class="subtitulo">
       Monitoreo analítico, métricas de resolución y distribución estadística de la convivencia escolar.
     </p>
   </div>
-
   <span class="espacio"></span>
-
   <div class="acciones-cabecera">
     @if (puedeExportar) {
       <button
@@ -20,14 +18,13 @@
         {{ exportando() ? 'Generando...' : 'Exportar métricas' }}
         <mat-icon>arrow_drop_down</mat-icon>
       </button>
-
       <mat-menu #menuExportar="matMenu">
         <button mat-menu-item (click)="exportarMetricas('PDF')">
           <mat-icon color="warn">picture_as_pdf</mat-icon>
           <span>Consolidado en PDF</span>
         </button>
         <button mat-menu-item (click)="exportarMetricas('EXCEL')">
-          <mat-icon style="color: #2e7d32;">table_view</mat-icon>
+          <mat-icon class="s-text-success">table_view</mat-icon>
           <span>Métricas en Excel (.xlsx)</span>
         </button>
       </mat-menu>
@@ -36,7 +33,6 @@
 </header>
 
 <div class="filtros">
-  <!-- Cápsula integrada para filtrar por año (No salta ni descuadra) -->
   <div class="control-anio" [class.activo]="filtrarPorAnio()">
     <mat-checkbox 
       [checked]="filtrarPorAnio()" 
@@ -48,27 +44,24 @@
       type="number" 
       [value]="anioFiltro()" 
       [disabled]="!filtrarPorAnio()"
-      (change)="cambiarAnio($any($event.target).value)"
-      (keyup.enter)="cambiarAnio($any($event.target).value)" 
-      placeholder="2030"
+      #anioInput (change)="cambiarAnio(anioInput.value)"
+      (keyup.enter)="cambiarAnio(anioInput.value)" 
+      [attr.placeholder]="anioActual"
       min="2000" 
       max="2100" />
   </div>
-
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <mat-label>Desde</mat-label>
     <input matInput type="date" [value]="filtro().fechaDesde"
       [readonly]="filtrarPorAnio()"
-      (change)="cambiar({ fechaDesde: $any($event.target).value })" />
+      #desdeInput (change)="cambiar({ fechaDesde: desdeInput.value })" />
   </mat-form-field>
-
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <mat-label>Hasta</mat-label>
     <input matInput type="date" [value]="filtro().fechaHasta"
       [readonly]="filtrarPorAnio()"
-      (change)="cambiar({ fechaHasta: $any($event.target).value })" />
+      #hastaInput (change)="cambiar({ fechaHasta: hastaInput.value })" />
   </mat-form-field>
-
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <mat-label>Nivel</mat-label>
     <mat-select [value]="filtro().nivel" (selectionChange)="cambiar({ nivel: $event.value })">
@@ -78,12 +71,11 @@
       }
     </mat-select>
   </mat-form-field>
-
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <mat-label>Grado</mat-label>
     <input matInput placeholder="Ej. 3" [value]="filtro().grado"
-      (change)="cambiar({ grado: $any($event.target).value })"
-      (keyup.enter)="cambiar({ grado: $any($event.target).value })" />
+      #gradoInput (change)="cambiar({ grado: gradoInput.value })"
+      (keyup.enter)="cambiar({ grado: gradoInput.value })" />
   </mat-form-field>
 </div>
 
@@ -96,7 +88,6 @@
       <strong>{{ d.totalIncidentes }}</strong>
       <span>Incidentes registrados</span>
     </mat-card>
-
     <mat-card class="kpi">
       <div class="kpi-icono derivado">
         <mat-icon>send</mat-icon>
@@ -104,7 +95,6 @@
       <strong>{{ d.totalDerivadosSiseve }}</strong>
       <span>Derivados a SíSeVe</span>
     </mat-card>
-
     <mat-card class="kpi">
       <div class="kpi-icono cerrado">
         <mat-icon>task_alt</mat-icon>
@@ -112,7 +102,6 @@
       <strong>{{ d.totalCerrados }}</strong>
       <span>Casos cerrados</span>
     </mat-card>
-
     <mat-card class="kpi">
       <div class="kpi-icono resolucion">
         <mat-icon>percent</mat-icon>
@@ -121,23 +110,19 @@
       <span>Tasa de resolución</span>
     </mat-card>
   </div>
-
   <div class="paneles">
     <mat-card class="panel">
       <h3>Distribución por gravedad</h3>
       <ng-container *ngTemplateOutlet="barras; context: { $implicit: gravedad() }" />
     </mat-card>
-
     <mat-card class="panel">
       <h3>Distribución por estado</h3>
       <ng-container *ngTemplateOutlet="barras; context: { $implicit: estado() }" />
     </mat-card>
-
     <mat-card class="panel">
       <h3>Por tipo de incidencia</h3>
       <ng-container *ngTemplateOutlet="barras; context: { $implicit: tipo() }" />
     </mat-card>
-
     <mat-card class="panel">
       <h3>Incidencias por mes</h3>
       <ng-container *ngTemplateOutlet="barras; context: { $implicit: mes() }" />

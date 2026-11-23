@@ -55,7 +55,7 @@ export class AlertService {
     });
   }
 
-  /** NUEVO: Éxito con botón OK que espera a que el usuario haga clic */
+  /** Éxito con botón de confirmación que espera la interacción del usuario. */
   async exitoConConfirmacion(
     titulo: string,
     texto = '',
@@ -88,6 +88,17 @@ export class AlertService {
       title: titulo,
       text: mensaje,
       confirmButtonText: 'Entendido',
+    });
+  }
+
+  /** Alerta con contenido HTML enriquecido (p. ej. resultados de reincidencia). */
+  avisoHtml(titulo: string, html: string, icono: 'warning' | 'info' = 'info'): void {
+    Swal.fire({
+      icon: icono,
+      title: titulo,
+      html,
+      confirmButtonText: 'Entendido',
+      confirmButtonColor: icono === 'warning' ? '#b91c1c' : undefined,
     });
   }
 }

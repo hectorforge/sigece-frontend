@@ -3,10 +3,10 @@
   }
   
   mat-toolbar {
-    background: linear-gradient(135deg, royalblue, steelblue);
+    background: var(--sigece-gradient-brand);
     background-attachment: fixed;
     color: #ffffff;
-    height: 64px;
+    height: var(--sigece-header-height);
     padding: 0 16px;
     --mat-toolbar-container-text-color: #ffffff;
   }
@@ -64,15 +64,15 @@
   }
   
   mat-sidenav-container {
-    height: calc(100vh - 64px);
+    height: calc(100vh - var(--sigece-header-height));
   }
   
   mat-sidenav {
-    width: 260px;
+    width: var(--sigece-sidenav-width);
     transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     overflow-x: hidden;
     white-space: nowrap;
-    background: linear-gradient(135deg, royalblue, steelblue);
+    background: var(--sigece-gradient-brand);
     background-attachment: fixed;
     border-right: none;
     border-radius: 0;
@@ -87,7 +87,7 @@
   }
   
   mat-sidenav.mini {
-    width: 72px;
+    width: var(--sigece-sidenav-mini-width);
   }
   
   mat-sidenav [matListItemTitle] {
@@ -127,9 +127,9 @@
   }
   
   .contenido {
-    padding: 24px;
-    background-color: #f8fafc;
-    min-height: calc(100vh - 64px);
+    padding: var(--sigece-space-lg);
+    background-color: var(--sigece-color-surface-variant);
+    min-height: calc(100vh - var(--sigece-header-height));
   }
   
   .activo {

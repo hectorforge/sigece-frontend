@@ -19,22 +19,20 @@
 </header>
 
 <div class="filtros">
-  <!-- Filtro por Término -->
   <mat-form-field appearance="outline" class="buscar">
     <mat-label>Buscar por nombre o descripción</mat-label>
     <input
       matInput
-      [value]="texto()"
-      (input)="cambiarTexto($any($event.target).value)"
+      [value]="filtro().termino"
+      #textoInput (input)="cambiarTexto(textoInput.value)"
       placeholder="Ej. Acoso, agresión verbal..."
     />
     <mat-icon matSuffix>search</mat-icon>
   </mat-form-field>
 
-  <!-- Filtro por Categoría SíSeVe -->
   <mat-form-field appearance="outline" class="filtro-select categoria">
     <mat-label>Categoría SíSeVe</mat-label>
-    <mat-select [value]="categoria()" (selectionChange)="cambiarCategoria($event.value)">
+    <mat-select [value]="filtro().categoriaSiseve" (selectionChange)="cambiarCategoria($event.value)">
       <mat-option value="">Todas las categorías</mat-option>
       @for (c of categorias; track c) {
         <mat-option [value]="c">{{ categoriaLabels[c] || c.replaceAll('_', ' ') }}</mat-option>
@@ -42,10 +40,9 @@
     </mat-select>
   </mat-form-field>
 
-  <!-- Filtro por Gravedad Base -->
   <mat-form-field appearance="outline" class="filtro-select gravedad">
     <mat-label>Gravedad base</mat-label>
-    <mat-select [value]="gravedad()" (selectionChange)="cambiarGravedad($event.value)">
+    <mat-select [value]="filtro().gravedadBase" (selectionChange)="cambiarGravedad($event.value)">
       <mat-option value="">Todas las gravedades</mat-option>
       @for (g of gravedades; track g) {
         <mat-option [value]="g">{{ gravedadLabels[g] || g }}</mat-option>
@@ -55,9 +52,8 @@
 </div>
 
 <div class="contenedor-tabla">
-  <table mat-table [dataSource]="resultado()?.data || []">
+  <table mat-table [dataSource]="resultado()?.content ?? []">
     
-    <!-- Nombre -->
     <ng-container matColumnDef="nombre">
       <th mat-header-cell *matHeaderCellDef>Tipología</th>
       <td mat-cell *matCellDef="let t" class="col-nombre">
@@ -65,7 +61,6 @@
       </td>
     </ng-container>
 
-    <!-- Categoría SíSeVe -->
   <ng-container matColumnDef="categoria">
     <th mat-header-cell *matHeaderCellDef>Categoría SíSeVe</th>
     <td mat-cell *matCellDef="let t">
@@ -75,7 +70,6 @@
     </td>
   </ng-container>
 
-    <!-- Gravedad Base -->
     <ng-container matColumnDef="gravedad">
       <th mat-header-cell *matHeaderCellDef>Gravedad base</th>
       <td mat-cell *matCellDef="let t">
@@ -87,7 +81,6 @@
       </td>
     </ng-container>
 
-    <!-- Descripción -->
     <ng-container matColumnDef="descripcion">
       <th mat-header-cell *matHeaderCellDef>Descripción</th>
       <td mat-cell *matCellDef="let t" class="col-descripcion" [matTooltip]="t.descripcion">
@@ -95,7 +88,6 @@
       </td>
     </ng-container>
 
-    <!-- Estado -->
     <ng-container matColumnDef="estado">
       <th mat-header-cell *matHeaderCellDef>Estado</th>
       <td mat-cell *matCellDef="let t">
@@ -105,17 +97,14 @@
       </td>
     </ng-container>
 
-    <!-- Acciones -->
     <ng-container matColumnDef="acciones">
       <th mat-header-cell *matHeaderCellDef class="col-acciones"></th>
       <td mat-cell *matCellDef="let t" class="col-acciones">
         @if (puedeEditar) {
-          <!-- Editar -->
           <button mat-icon-button class="btn-accion" matTooltip="Editar tipología" (click)="abrirForm(t)">
             <mat-icon>edit</mat-icon>
           </button>
 
-          <!-- Alternar Estado -->
           <button
             mat-icon-button
             class="btn-accion"
@@ -140,9 +129,9 @@
   </table>
 
   <mat-paginator
-    [length]="resultado()?.meta?.totalElements ?? 0"
-    [pageSize]="tamanioPagina()"
-    [pageIndex]="pagina()"
+    [length]="resultado()?.totalElements ?? 0"
+    [pageSize]="filtro().size"
+    [pageIndex]="filtro().page"
     [pageSizeOptions]="[5, 10, 20]"
     (page)="paginar($event)"
     showFirstLastButtons

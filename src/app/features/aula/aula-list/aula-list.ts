@@ -14,11 +14,12 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 
 import { Auth } from '../../../core/auth/auth';
 import { AlertService } from '../../../core/services/alert.service';
-import { AulaApi, PagedAulaResult } from '../../../core/services/aula-api';
+import { mensajeDeError } from '../../../core/utils/api-error';
+import { AulaApi } from '../../../core/services/aula-api';
 import { AulaForm } from '../aula-form/aula-form';
 import { AsignarTutorAula } from '../asignar-tutor-aula/asignar-tutor-aula';
-import { Nivel } from '../../../core/models/enums';
-import { AulaFiltro, AulaResponseDto } from '../../../core/models/aula.models';
+import { NIVELES } from '../../../core/models/enums';
+import { AulaFiltroRequestDto, AulaResponseDto } from '../../../core/models/dtos/aulas';
 
 @Component({
   selector: 'app-aula-list',
@@ -43,13 +44,12 @@ export class AulaList {
   private readonly alert = inject(AlertService);
 
   readonly anioActual = new Date().getFullYear();
-  readonly niveles: Nivel[] = ['INICIAL', 'PRIMARIA', 'SECUNDARIA'];
+  readonly niveles = NIVELES;
   readonly columnas = ['aula', 'anio', 'tutor', 'estado', 'acciones'];
 
-  // Permisos administrativos
   readonly puedeEditar = this.auth.tieneRol(['ROLE_ADMINISTRADOR']);
 
-  filtro = signal<AulaFiltro>({
+  filtro = signal<AulaFiltroRequestDto>({
     termino: '',
     nivel: '',
     anioEscolar: this.anioActual,
@@ -61,21 +61,21 @@ export class AulaList {
 
   private recarga = signal(0);
 
-  resultado = toSignal(
+  readonly resultado = toSignal(
     combineLatest([toObservable(this.filtro), toObservable(this.recarga)]).pipe(
       switchMap(([f]) =>
         this.api.buscarAulas(f).pipe(
           catchError(() => {
             this.alert.error('No se pudo cargar la lista de aulas.');
-            return of({ content: [], totalElements: 0 } as PagedAulaResult);
+            return of({ content: [] as AulaResponseDto[], totalElements: 0 });
           })
         )
       )
     ),
-    { initialValue: { content: [], totalElements: 0 } as PagedAulaResult }
+    { initialValue: { content: [] as AulaResponseDto[], totalElements: 0 } }
   );
 
-  cambiar(parcial: Partial<AulaFiltro>): void {
+  cambiar(parcial: Partial<AulaFiltroRequestDto>): void {
     this.filtro.update((f) => ({ ...f, ...parcial, page: 0 }));
   }
 
@@ -92,7 +92,6 @@ export class AulaList {
       });
   }
 
-  // Abre el nuevo modal con autocompletado para asignar o cambiar de tutor
   asignarTutor(aula: AulaResponseDto): void {
     this.dialog
       .open(AsignarTutorAula, { width: '500px', data: aula })
@@ -102,7 +101,6 @@ export class AulaList {
       });
   }
 
-  // Quita el tutor actual dejando el aula vacante
   async desasignarTutor(aula: AulaResponseDto): Promise<void> {
     const confirmado = await this.alert.confirmarPeligro(
       `¿Remover tutor de ${aula.grado}° "${aula.seccion}"?`,
@@ -118,7 +116,7 @@ export class AulaList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        this.alert.error(err?.error?.message ?? 'No se pudo desasignar el tutor.');
+        this.alert.error(mensajeDeError(err, 'No se pudo desasignar el tutor.'));
       },
     });
   }
@@ -148,7 +146,7 @@ export class AulaList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        this.alert.error(err?.error?.message ?? `Error al ${accion} el aula.`);
+        this.alert.error(mensajeDeError(err, `Error al ${accion} el aula.`));
       },
     });
   }

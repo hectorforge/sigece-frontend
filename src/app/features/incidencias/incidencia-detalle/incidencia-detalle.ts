@@ -18,28 +18,39 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import Swal from 'sweetalert2';
 
 import { Auth } from '../../../core/auth/auth';
-import { GRAVEDADES } from '../../../core/models/enums';
+import {
+  ESTADOS_ACCION,
+  ESTADO_ACCION_LABELS,
+  ESTADO_INCIDENTE_LABELS,
+  EstadoAccion,
+  EstadoIncidente,
+  GRAVEDADES,
+  GRAVEDAD_LABELS,
+  Gravedad,
+  TIPOS_ACCION,
+  TIPO_ACCION_LABELS,
+  TipoAccion,
+} from '../../../core/models/enums';
 import {
   AdjuntoResponseDto,
-  InvolucradoResponseDto,
   IncidenteExpedienteResponseDto,
+  InvolucradoRequestDto,
+  InvolucradoResponseDto,
   ReincidenciaResponseDto,
-} from '../../../core/models/incidente.models';
+} from '../../../core/models/dtos/incidentes';
 import { IncidenteApi } from '../../../core/services/incidente-api';
 import { AccionSeguimientoApi } from '../../../core/services/accion-seguimiento-api';
 import { AlertService } from '../../../core/services/alert.service';
+import { mensajeDeError } from '../../../core/utils/api-error';
 
 import {
   AccionEstadoRequestDto,
   AccionRevisionRequestDto,
   AccionSeguimientoRequestDto,
   AccionSeguimientoResponseDto,
-  EstadoAccion,
-  TipoAccion,
-} from '../../../core/models/accion.models';
+} from '../../../core/models/dtos/seguimiento';
 
 import {
   AccionData,
@@ -180,10 +191,6 @@ export class IncidenciaDetalle {
     this.recarga.update((n) => n + 1);
   }
 
-  // =========================================================================
-  // ASIGNAR / REASIGNAR RESPONSABLE MEDIANTE AUTOCOMPLETE
-  // =========================================================================
-
   asignarResponsable(esReasignacion = false): void {
     if (!this.puedeAsignarResponsable) return;
 
@@ -209,15 +216,11 @@ export class IncidenciaDetalle {
           ),
         error: (err) =>
           this.alert.error(
-            err?.error?.message ?? err?.message ?? 'No se pudo asignar al responsable.',
+            mensajeDeError(err, 'No se pudo asignar al responsable.'),
             'Error de asignación'
           ),
       });
   }
-
-  // =========================================================================
-  // EVALUAR REINCIDENCIA
-  // =========================================================================
 
   evaluarReincidencia(involucrado: InvolucradoResponseDto): void {
     if (!involucrado.estudianteId) {
@@ -228,36 +231,28 @@ export class IncidenciaDetalle {
     this.api.evaluarReincidencia({ estudianteId: involucrado.estudianteId }).subscribe({
       next: (res: ReincidenciaResponseDto) => {
         if (res.superaUmbral) {
-          Swal.fire({
-            icon: 'warning',
-            title: '¡Alerta de Reincidencia!',
-            html: `
+          this.alert.avisoHtml(
+            '¡Alerta de Reincidencia!',
+            `
               <p>El estudiante <strong>${involucrado.nombreCompleto}</strong> registra <strong>${res.totalIncidentesEnPeriodo}</strong> incidentes en los últimos <strong>${res.periodoDiasEvaluado} días</strong>.</p>
               <p style="color: #b91c1c; font-weight: bold;">Supera el umbral de alerta (${res.umbralConfigurado} incidentes). Se recomienda atención inmediata del psicólogo.</p>
             `,
-            confirmButtonText: 'Entendido',
-            confirmButtonColor: '#b91c1c',
-          });
+            'warning',
+          );
         } else {
-          Swal.fire({
-            icon: 'info',
-            title: 'Historial de Reincidencia',
-            html: `
+          this.alert.avisoHtml(
+            'Historial de Reincidencia',
+            `
               <p>Estudiante: <strong>${involucrado.nombreCompleto}</strong></p>
-              <p>Incidentes en los últimos 30 días: <strong>${res.totalIncidentesEnPeriodo}</strong> (Umbral: ${res.umbralConfigurado}).</p>
+              <p>Incidentes en los últimos ${res.periodoDiasEvaluado} días: <strong>${res.totalIncidentesEnPeriodo}</strong> (Umbral: ${res.umbralConfigurado}).</p>
               <p style="color: #15803d;">Dentro del parámetro normal.</p>
             `,
-            confirmButtonText: 'Aceptar',
-          });
+          );
         }
       },
       error: () => this.alert.error('No se pudo consultar el historial de reincidencia.'),
     });
   }
-
-  // =========================================================================
-  // INVOLUCRADOS
-  // =========================================================================
 
   agregarInvolucrado(): void {
     if (!this.puedeGestionarInvolucrados) return;
@@ -267,11 +262,11 @@ export class IncidenciaDetalle {
       .afterClosed()
       .pipe(
         filter(Boolean),
-        switchMap((r: any) => this.api.agregarInvolucrado(this.id, r.dto))
+        switchMap((r: { dto: InvolucradoRequestDto }) => this.api.agregarInvolucrado(this.id, r.dto))
       )
       .subscribe({
         next: () => this.refrescar('Involucrado agregado', 'Se agregó correctamente al expediente.'),
-        error: (err) => this.alert.error(err?.error?.message ?? err?.message ?? 'No se pudo registrar al involucrado'),
+        error: (err) => this.alert.error(mensajeDeError(err, 'No se pudo registrar al involucrado')),
       });
   }
 
@@ -302,13 +297,9 @@ export class IncidenciaDetalle {
       )
       .subscribe({
         next: () => this.refrescar('Involucrado retirado', `${p.nombreCompleto} fue retirado del caso.`),
-        error: (err) => this.alert.error(err?.error?.message ?? err?.message ?? 'No se pudo retirar al involucrado'),
+        error: (err) => this.alert.error(mensajeDeError(err, 'No se pudo retirar al involucrado')),
       });
   }
-
-  // =========================================================================
-  // EVIDENCIAS
-  // =========================================================================
 
   subirEvidencia(): void {
     if (!this.puedeSubirEvidencia) return;
@@ -318,13 +309,13 @@ export class IncidenciaDetalle {
       .afterClosed()
       .pipe(
         filter(Boolean),
-        switchMap((r: any) => this.api.subirEvidencia(this.id, r.archivo, r.descripcion))
+        switchMap((r: { archivo: File; descripcion: string }) => this.api.subirEvidencia(this.id, r.archivo, r.descripcion))
       )
       .subscribe({
         next: () => this.refrescar('Evidencia cargada', 'El archivo fue almacenado de manera segura.'),
         error: (e) =>
           this.alert.error(
-            e?.error?.error?.message ?? e?.error?.message ?? e?.message ?? 'No se pudo subir la evidencia',
+            mensajeDeError(e, 'No se pudo subir la evidencia'),
             'Error al cargar archivo'
           ),
       });
@@ -333,7 +324,7 @@ export class IncidenciaDetalle {
   descargar(a: AdjuntoResponseDto): void {
     this.api.urlDescarga(a.id).subscribe({
       next: (url) => window.open(url, '_blank'),
-      error: (e) => this.alert.error(e?.message ?? 'No se pudo generar el enlace de descarga.', 'Error de descarga'),
+      error: (e) => this.alert.error(mensajeDeError(e, 'No se pudo generar el enlace de descarga.'), 'Error de descarga'),
     });
   }
 
@@ -385,13 +376,9 @@ export class IncidenciaDetalle {
       )
       .subscribe({
         next: () => this.refrescar('Evidencia eliminada', 'El archivo fue eliminado del expediente.'),
-        error: (err) => this.alert.error(err?.error?.message ?? err?.message ?? 'No se pudo eliminar la evidencia'),
+        error: (err) => this.alert.error(mensajeDeError(err, 'No se pudo eliminar la evidencia')),
       });
   }
-
-  // =========================================================================
-  // SEGUIMIENTO
-  // =========================================================================
 
   registrarAccionSeguimiento(): void {
     if (!this.esPsicologo) return;
@@ -406,17 +393,7 @@ export class IncidenciaDetalle {
             etiqueta: 'Tipo de acción',
             tipo: 'select',
             requerido: true,
-            opciones: [
-              { valor: 'ENTREVISTA_ESTUDIANTE', texto: 'Entrevista al estudiante' },
-              { valor: 'ENTREVISTA_PADRES', texto: 'Entrevista a los padres' },
-              { valor: 'CITACION_APODERADO', texto: 'Citación al apoderado' },
-              { valor: 'DERIVACION_PSICOLOGIA', texto: 'Derivación a psicología' },
-              { valor: 'MEDIDA_CORRECTIVA_FORMATIVA', texto: 'Medida correctiva o formativa' },
-              { valor: 'DERIVACION_DEMUNA_CEM', texto: 'Derivación a DEMUNA/CEM' },
-              { valor: 'ACTA_COMPROMISO', texto: 'Acta de compromiso' },
-              { valor: 'APUNTE_INTERNO', texto: 'Apunte interno' },
-              { valor: 'OTRO', texto: 'Otro' },
-            ],
+            opciones: TIPOS_ACCION.map((tipo) => ({ valor: tipo, texto: TIPO_ACCION_LABELS[tipo] })),
           },
           {
             nombre: 'descripcion',
@@ -441,10 +418,10 @@ export class IncidenciaDetalle {
       },
       (v) => {
         const requestDto: AccionSeguimientoRequestDto = {
-          tipoAccion: v.tipoAccion as TipoAccion,
-          descripcion: v.descripcion,
-          fechaProgramada: aOffsetDateTimeString(v.fechaProgramada),
-          fechaProximaRevision: aLocalDateString(v.fechaProximaRevision),
+          tipoAccion: v['tipoAccion'] as TipoAccion,
+          descripcion: v['descripcion'],
+          fechaProgramada: aOffsetDateTimeString(v['fechaProgramada']),
+          fechaProximaRevision: aLocalDateString(v['fechaProximaRevision']),
         };
         return this.accionesApi.registrar(this.id, requestDto).pipe(map(() => void 0));
       },
@@ -467,11 +444,7 @@ export class IncidenciaDetalle {
             tipo: 'select',
             requerido: true,
             valor: accion.estadoAccion,
-            opciones: [
-              { valor: 'PENDIENTE', texto: 'Pendiente' },
-              { valor: 'EN_PROCESO', texto: 'En proceso' },
-              { valor: 'COMPLETADA', texto: 'Completada' },
-            ],
+            opciones: ESTADOS_ACCION.map((estado) => ({ valor: estado, texto: ESTADO_ACCION_LABELS[estado] })),
           },
           {
             nombre: 'comentarioEjecucion',
@@ -483,8 +456,8 @@ export class IncidenciaDetalle {
       },
       (v) => {
         const dto: AccionEstadoRequestDto = {
-          nuevoEstado: v.nuevoEstado as EstadoAccion,
-          comentarioEjecucion: v.comentarioEjecucion?.trim() || undefined,
+          nuevoEstado: v['nuevoEstado'] as EstadoAccion,
+          comentarioEjecucion: v['comentarioEjecucion']?.trim() || undefined,
         };
         return this.accionesApi.actualizarEstado(accion.id, dto).pipe(map(() => void 0));
       },
@@ -516,12 +489,12 @@ export class IncidenciaDetalle {
         ],
       },
       (v) => {
-        const parsedFecha = aLocalDateString(v.nuevaFechaRevision);
+        const parsedFecha = aLocalDateString(v['nuevaFechaRevision']);
         if (!parsedFecha) throw new Error('Fecha no válida');
 
         const dto: AccionRevisionRequestDto = {
           nuevaFechaRevision: parsedFecha,
-          justificacion: v.justificacion,
+          justificacion: v['justificacion'],
         };
         return this.accionesApi.reprogramarRevision(accion.id, dto).pipe(map(() => void 0));
       },
@@ -530,13 +503,9 @@ export class IncidenciaDetalle {
     );
   }
 
-  // =========================================================================
-  // TRANSICIONES Y CIERRE
-  // =========================================================================
-
   private abrir(
     data: AccionData,
-    llamada: (v: any) => Observable<void>,
+    llamada: (v: Record<string, string>) => Observable<void>,
     tituloExito: string,
     detalleExito = ''
   ): void {
@@ -551,7 +520,7 @@ export class IncidenciaDetalle {
         next: () => this.refrescar(tituloExito, detalleExito),
         error: (err) =>
           this.alert.error(
-            err?.error?.error?.message ?? err?.error?.message ?? err?.message ?? 'Ocurrió un error al procesar la acción',
+            mensajeDeError(err, 'Ocurrió un error al procesar la acción'),
             'No se pudo completar la operación'
           ),
       });
@@ -570,7 +539,7 @@ export class IncidenciaDetalle {
             requerido: true,
             opciones: this.transiciones().map((e) => ({
               valor: e,
-              texto: e.replaceAll('_', ' '),
+              texto: ESTADO_INCIDENTE_LABELS[e],
             })),
           },
           {
@@ -581,13 +550,13 @@ export class IncidenciaDetalle {
           },
         ],
       },
-      (v) => this.api.cambiarEstado(this.id, v.nuevoEstado, v.motivo).pipe(map(() => void 0)),
+      (v) => this.api.cambiarEstado(this.id, v['nuevoEstado'] as EstadoIncidente, v['motivo']).pipe(map(() => void 0)),
       'Estado actualizado',
       'El incidente cambió de estado correctamente.'
     );
   }
 
-  cambiarGravedad(actual: string): void {
+  cambiarGravedad(actual: Gravedad): void {
     this.abrir(
       {
         titulo: 'Cambiar gravedad',
@@ -601,7 +570,7 @@ export class IncidenciaDetalle {
             valor: actual,
             opciones: GRAVEDADES.map((g) => ({
               valor: g,
-              texto: g.replace('_', ' '),
+              texto: GRAVEDAD_LABELS[g],
             })),
           },
           {
@@ -612,7 +581,7 @@ export class IncidenciaDetalle {
           },
         ],
       },
-      (v) => this.api.clasificarGravedad(this.id, v.gravedad, v.justificacion).pipe(map(() => void 0)),
+      (v) => this.api.clasificarGravedad(this.id, v['gravedad'] as Gravedad, v['justificacion']).pipe(map(() => void 0)),
       'Gravedad actualizada',
       'Se modificó el nivel de gravedad del incidente.'
     );
@@ -640,7 +609,7 @@ export class IncidenciaDetalle {
           },
         ],
       },
-      (v) => this.api.resolver(this.id, v.observaciones || undefined).pipe(map(() => void 0)),
+      (v) => this.api.resolver(this.id, v['observaciones'] || undefined).pipe(map(() => void 0)),
       'Caso resuelto',
       'El incidente se encuentra marcado como resuelto.'
     );
@@ -685,7 +654,7 @@ export class IncidenciaDetalle {
             },
           ],
         },
-        (v) => this.api.cerrar(this.id, v.actaCierre, v.conclusionesFinales).pipe(map(() => void 0)),
+        (v) => this.api.cerrar(this.id, v['actaCierre'], v['conclusionesFinales']).pipe(map(() => void 0)),
         '¡Caso cerrado!',
         'El expediente fue formalmente concluido y archivado.'
       );
@@ -708,7 +677,7 @@ export class IncidenciaDetalle {
       error: (err) => {
         this.exportandoExpediente.set(false);
         this.alert.error(
-          err?.error?.message || 'Ocurrió un error al generar el expediente en PDF.',
+          mensajeDeError(err, 'Ocurrió un error al generar el expediente en PDF.'),
           'Error de exportación'
         );
       },
@@ -744,9 +713,9 @@ export class IncidenciaDetalle {
         this.api
           .derivarSiseve(
             this.id,
-            v.codigoSiseve,
-            new Date(v.fecha).toISOString(),
-            v.observaciones || undefined
+            v['codigoSiseve'],
+            new Date(v['fecha']).toISOString(),
+            v['observaciones'] || undefined
           )
           .pipe(map(() => void 0)),
       'Derivación registrada',

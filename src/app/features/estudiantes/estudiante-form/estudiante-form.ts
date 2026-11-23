@@ -15,11 +15,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 
-import { Estudiante, EstudianteRequest } from '../../../core/models/estudiante.models';
-import { AulaResponseDto } from '../../../core/models/aula.models';
+import { EstudianteResponseDto, EstudianteRequestDto } from '../../../core/models/dtos/estudiantes';
+import { AulaResponseDto } from '../../../core/models/dtos/aulas';
 import { EstudianteApi } from '../../../core/services/estudiante-api';
 import { AulaApi } from '../../../core/services/aula-api';
 import { AlertService } from '../../../core/services/alert.service';
+import { mensajeDeError } from '../../../core/utils/api-error';
 
 export const fechaPasadaValidator: ValidatorFn = (
   control: AbstractControl
@@ -57,7 +58,7 @@ export class EstudianteForm implements OnInit {
   private readonly alert = inject(AlertService);
   private readonly ref = inject(MatDialogRef<EstudianteForm>);
 
-  readonly datos = inject<Estudiante | null>(MAT_DIALOG_DATA);
+  readonly datos = inject<EstudianteResponseDto | null>(MAT_DIALOG_DATA);
   readonly backendError = signal<string | null>(null);
   readonly guardando = signal(false);
   readonly aulas = signal<AulaResponseDto[]>([]);
@@ -100,7 +101,6 @@ export class EstudianteForm implements OnInit {
   });
 
   ngOnInit(): void {
-    // Carga de salones activos disponibles
     this.aulaApi.listarOpcionesActivas().subscribe({
       next: (res) => this.aulas.set(res ?? []),
       error: () => this.alert.error('No se pudo cargar el catálogo de aulas.'),
@@ -122,7 +122,7 @@ export class EstudianteForm implements OnInit {
     this.guardando.set(true);
     const raw = this.form.getRawValue();
 
-    const dto: EstudianteRequest = {
+    const dto: EstudianteRequestDto = {
       codigoSiagie: raw.codigoSiagie.trim(),
       nombres: raw.nombres.trim(),
       apellidos: raw.apellidos.trim(),
@@ -164,11 +164,7 @@ export class EstudianteForm implements OnInit {
   }
 
   private manejarError(err: HttpErrorResponse): void {
-    const body = err.error;
-    const mensajeGeneral =
-      body?.message ??
-      body?.mensaje ??
-      'Ocurrió un error al intentar procesar los datos del estudiante.';
+    const mensajeGeneral = mensajeDeError(err, 'Ocurrió un error al intentar procesar los datos del estudiante.');
 
     this.backendError.set(mensajeGeneral);
     this.alert.error(mensajeGeneral, 'Error al guardar');

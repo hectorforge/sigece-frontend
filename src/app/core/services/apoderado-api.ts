@@ -1,104 +1,84 @@
-import { Injectable, inject } from '@angular/core';
+// ============================================================================
+// SIGECE - Servicio API de Apoderados
+// Coincide con pe.gob.minedu.sigece.web.contracts.IApoderadoContractApi
+// Base: /api/v1/apoderados
+// ============================================================================
+
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse, Pagina } from '../models/api.models';
+import { ApiResponse, PagedResult } from '../models/dtos/common';
 import {
-  Apoderado,
-  ApoderadoFiltro,
-  ApoderadoRequest,
-  VinculoFamiliar,
-} from '../models/apoderado.models';
+  ApoderadoFiltroRequestDto,
+  ApoderadoRequestDto,
+  ApoderadoResponseDto,
+  AsignarApoderadoRequestDto,
+  VinculoFamiliarResponseDto,
+} from '../models/dtos/apoderados';
 
 @Injectable({ providedIn: 'root' })
 export class ApoderadoApi {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/apoderados`;
 
-  /**
-   * POST /api/v1/apoderados
-   * Registra un nuevo apoderado institucional.
-   */
-  registrar(dto: ApoderadoRequest): Observable<Apoderado> {
+  /** POST /api/v1/apoderados - Registrar nuevo apoderado */
+  registrar(dto: ApoderadoRequestDto): Observable<ApoderadoResponseDto> {
     return this.http
-      .post<ApiResponse<Apoderado>>(this.base, dto)
-      .pipe(map((r) => r.data));
+      .post<ApiResponse<ApoderadoResponseDto>>(this.base, dto)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * PATCH /api/v1/apoderados/{apoderadoId}/contacto
-   * Actualiza el teléfono y correo electrónico del apoderado.
-   */
-  actualizarContacto(id: number, dto: ApoderadoRequest): Observable<Apoderado> {
+  /** PATCH /api/v1/apoderados/{id}/contacto - Actualizar datos de contacto */
+  actualizarContacto(id: number, dto: ApoderadoRequestDto): Observable<ApoderadoResponseDto> {
     return this.http
-      .patch<ApiResponse<Apoderado>>(`${this.base}/${id}/contacto`, dto)
-      .pipe(map((r) => r.data));
+      .patch<ApiResponse<ApoderadoResponseDto>>(`${this.base}/${id}/contacto`, dto)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * GET /api/v1/apoderados/{apoderadoId}
-   * Recupera los datos de un apoderado mediante su ID único.
-   */
-  obtenerPorId(apoderadoId: number): Observable<Apoderado> {
+  /** GET /api/v1/apoderados/{id} - Obtener apoderado por ID */
+  obtenerPorId(apoderadoId: number): Observable<ApoderadoResponseDto> {
     return this.http
-      .get<ApiResponse<Apoderado>>(`${this.base}/${apoderadoId}`)
-      .pipe(map((r) => r.data));
+      .get<ApiResponse<ApoderadoResponseDto>>(`${this.base}/${apoderadoId}`)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * GET /api/v1/apoderados/documento/{numeroDocumento}
-   * Consulta al apoderado mediante su DNI o carné de extranjería.
-   */
-  obtenerPorNumeroDocumento(numeroDocumento: string): Observable<Apoderado> {
+  /** GET /api/v1/apoderados/documento/{numeroDocumento} - Obtener por documento */
+  obtenerPorNumeroDocumento(numeroDocumento: string): Observable<ApoderadoResponseDto> {
     return this.http
-      .get<ApiResponse<Apoderado>>(`${this.base}/documento/${numeroDocumento}`)
-      .pipe(map((r) => r.data));
+      .get<ApiResponse<ApoderadoResponseDto>>(`${this.base}/documento/${numeroDocumento}`)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * GET /api/v1/apoderados/estudiante/{estudianteId}
-   * Obtiene la lista de apoderados vinculados a un estudiante en particular.
-   */
-  listarPorEstudiante(estudianteId: number): Observable<Apoderado[]> {
+  /** GET /api/v1/apoderados/estudiante/{estudianteId} - Listar apoderados por estudiante */
+  listarPorEstudiante(estudianteId: number): Observable<ApoderadoResponseDto[]> {
     return this.http
-      .get<ApiResponse<Apoderado[]>>(`${this.base}/estudiante/${estudianteId}`)
-      .pipe(map((r) => r.data));
+      .get<ApiResponse<ApoderadoResponseDto[]>>(`${this.base}/estudiante/${estudianteId}`)
+      .pipe(map((r) => r.data ?? []));
   }
 
-  /**
-   * GET /api/v1/apoderados/{apoderadoId}/vinculos
-   * Obtiene la lista de estudiantes vinculados a un apoderado con su parentesco.
-   */
-  listarVinculosPorApoderado(apoderadoId: number): Observable<VinculoFamiliar[]> {
+  /** GET /api/v1/apoderados/{id}/vinculos - Listar vínculos por apoderado */
+  listarVinculosPorApoderado(apoderadoId: number): Observable<VinculoFamiliarResponseDto[]> {
     return this.http
-      .get<ApiResponse<VinculoFamiliar[]>>(`${this.base}/${apoderadoId}/vinculos`)
-      .pipe(map((r) => r.data));
+      .get<ApiResponse<VinculoFamiliarResponseDto[]>>(`${this.base}/${apoderadoId}/vinculos`)
+      .pipe(map((r) => r.data ?? []));
   }
 
-  /**
-   * GET /api/v1/apoderados/buscar
-   * Búsqueda paginada con filtros dinámicos (término de búsqueda, tipo documento, etc.).
-   */
-  buscar(f: ApoderadoFiltro): Observable<Pagina<Apoderado>> {
-    let params = new HttpParams().set('page', f.page).set('size', f.size);
+  /** GET /api/v1/apoderados/buscar - Búsqueda paginada y filtrada */
+  buscar(f: ApoderadoFiltroRequestDto): Observable<PagedResult<ApoderadoResponseDto>> {
+    let params = new HttpParams().set('page', String(f.page ?? 0)).set('size', String(f.size ?? 10));
     if (f.termino) params = params.set('termino', f.termino.trim());
     if (f.tipoDocumento) params = params.set('tipoDocumento', f.tipoDocumento);
 
-    return this.http.get<ApiResponse<any>>(`${this.base}/buscar`, { params }).pipe(
-      map((r) => {
-        const lista = Array.isArray(r.data) ? r.data : (r.data?.content ?? []);
-        return {
-          content: lista,
-          totalElements: r.meta?.totalElements ?? r.data?.totalElements ?? lista.length,
-        };
-      })
+    return this.http.get<ApiResponse<ApoderadoResponseDto[]>>(`${this.base}/buscar`, { params }).pipe(
+      map((r) => ({
+        content: r.data ?? [],
+        totalElements: r.meta?.totalElements ?? (r.data ?? []).length,
+      }))
     );
   }
 
-  /**
-   * PATCH /api/v1/apoderados/{apoderadoId}/estudiantes/{estudianteId}/principal
-   * Establece a este apoderado como el contacto principal para el estudiante.
-   */
+  /** PATCH /api/v1/apoderados/{apoderadoId}/estudiantes/{estudianteId}/principal - Marcar contacto principal */
   marcarPrincipal(apoderadoId: number, estudianteId: number): Observable<void> {
     return this.http
       .patch<ApiResponse<void>>(
@@ -108,10 +88,7 @@ export class ApoderadoApi {
       .pipe(map(() => void 0));
   }
 
-  /**
-   * DELETE /api/v1/apoderados/{apoderadoId}
-   * Realiza la eliminación lógica del apoderado (retorna 204 No Content).
-   */
+  /** DELETE /api/v1/apoderados/{id} - Eliminar apoderado (lógico) */
   eliminar(apoderadoId: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/${apoderadoId}`);
   }

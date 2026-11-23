@@ -1,12 +1,12 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { Auth } from '../auth/auth';
-import { Rol } from '../auth/auth.models';
+import { RolNombre } from '../models/enums';
 
 export const roleGuard: CanActivateFn = (route) => {
   const auth = inject(Auth);
   const router = inject(Router);
-  const rolesPermitidos = route.data?.['roles'] as Rol[] | undefined;
+  const rolesPermitidos = route.data?.['roles'] as RolNombre[] | undefined;
 
   // Si la ruta no exige roles específicos, se permite el acceso
   if (!rolesPermitidos || rolesPermitidos.length === 0) {

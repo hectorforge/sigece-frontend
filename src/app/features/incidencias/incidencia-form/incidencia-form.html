@@ -16,7 +16,6 @@
   </div>
 </header>
 
-<!-- Estado: Cargando tipos -->
 @if (cargandoTipos()) {
   <div class="banner-info">
     <mat-spinner diameter="20"></mat-spinner>
@@ -24,7 +23,6 @@
   </div>
 }
 
-<!-- Estado: Error cargando tipos -->
 @if (errorTipos()) {
   <div class="banner-alerta banner-error">
     <mat-icon>error_outline</mat-icon>
@@ -35,7 +33,6 @@
   </div>
 }
 
-<!-- Estado: Sin tipos activos -->
 @if (!cargandoTipos() && !errorTipos() && tipos().length === 0) {
   <div class="banner-alerta banner-aviso">
     <mat-icon>warning_amber</mat-icon>
@@ -50,7 +47,6 @@
   <form [formGroup]="form" (ngSubmit)="guardar()">
     <div class="grid">
       
-      <!-- Tipo de Incidencia -->
       <mat-form-field appearance="outline" class="col-6">
         <mat-label>Tipo de incidencia</mat-label>
         <mat-select formControlName="tipoIncidenciaId" (selectionChange)="alElegirTipo($event.value)">
@@ -66,7 +62,6 @@
         }
       </mat-form-field>
 
-      <!-- Gravedad -->
       <mat-form-field appearance="outline" class="col-6">
         <mat-label>Gravedad</mat-label>
         <mat-select formControlName="gravedad">
@@ -80,7 +75,6 @@
         }
       </mat-form-field>
 
-      <!-- Fecha y Hora de Ocurrencia -->
       <mat-form-field appearance="outline" class="col-6">
         <mat-label>Fecha y hora del hecho</mat-label>
         <input matInput type="datetime-local" formControlName="fechaOcurrencia" [max]="maxFecha" />
@@ -95,7 +89,6 @@
         }
       </mat-form-field>
 
-      <!-- Medio de Ocurrencia -->
       <mat-form-field appearance="outline" class="col-6">
         <mat-label>Medio</mat-label>
         <mat-select formControlName="medioOcurrencia">
@@ -108,7 +101,6 @@
         }
       </mat-form-field>
 
-      <!-- Lugar de Ocurrencia -->
       <mat-form-field appearance="outline" class="completo">
         <mat-label>Lugar</mat-label>
         <input matInput formControlName="lugarOcurrencia" maxlength="150" placeholder="Patio, aula 3B, grupo de WhatsApp…" />
@@ -120,7 +112,6 @@
         }
       </mat-form-field>
 
-      <!-- Descripción -->
       <mat-form-field appearance="outline" class="completo">
         <mat-label>Descripción de lo ocurrido</mat-label>
         <textarea matInput rows="5" maxlength="2000" formControlName="descripcion" placeholder="Describe los hechos de manera objetiva..."></textarea>
@@ -136,7 +127,6 @@
         }
       </mat-form-field>
 
-      <!-- Notificar al Apoderado -->
       <div class="toggle-notificacion completo">
         <mat-slide-toggle formControlName="notificarApoderado" color="primary">
           <div class="toggle-label">
@@ -148,7 +138,6 @@
 
     </div>
 
-    <!-- Acciones -->
     <div class="acciones completo">
       <a mat-button routerLink="/incidencias">Cancelar</a>
 
@@ -163,8 +152,10 @@
           <mat-spinner diameter="18" class="spinner-btn"></mat-spinner>
           <span>Registrando incidencia...</span>
         } @else {
-          <mat-icon>check</mat-icon>
-          <span>Registrar incidencia</span>
+          <ng-container>
+            <mat-icon>check</mat-icon>
+            <span>Registrar incidencia</span>
+          </ng-container>
         }
       </button>
     </div>

@@ -8,12 +8,12 @@
   .cabecera h2 {
     margin: 0;
     font-weight: 600;
-    color: #111827;
+    color: var(--sigece-color-text-primary);
   }
   
   .tipo {
     margin: 4px 0 16px;
-    color: #6b7280;
+    color: var(--sigece-color-text-muted);
     font-size: 0.95rem;
   }
   
@@ -27,13 +27,13 @@
   }
   
   .datos dt {
-    color: #6b7280;
+    color: var(--sigece-color-text-muted);
     font-weight: 500;
   }
   
   .datos dd {
     margin: 0;
-    color: #1f2937;
+    color: var(--sigece-color-text-on-surface);
   }
   
   .texto {
@@ -47,7 +47,7 @@
   .vacio {
     padding: 32px;
     text-align: center;
-    color: #9ca3af;
+    color: #94a3b8;
   }
   
   .espacio {
@@ -59,12 +59,12 @@
   }
   
   small {
-    color: #6b7280;
+    color: var(--sigece-color-text-muted);
   }
   
   .tipo-tag {
     font-size: 0.75rem;
-    color: #4b5563;
+    color: var(--sigece-color-text-secondary);
     text-transform: uppercase;
   }
   
@@ -131,20 +131,20 @@
     margin: 4px 0 6px 0;
     font-size: 1.25rem;
     font-weight: 700;
-    color: #111827;
+    color: var(--sigece-color-text-primary);
   }
   
   .desc-responsable {
     margin: 0 0 12px 0;
     font-size: 0.875rem;
-    color: #6b7280;
+    color: var(--sigece-color-text-muted);
   }
   
   .meta-responsable {
     display: flex;
     gap: 20px;
     font-size: 0.825rem;
-    color: #4b5563;
+    color: var(--sigece-color-text-secondary);
   }
   
   .acciones-responsable {
@@ -184,12 +184,12 @@
   .contenido-alerta p {
     margin: 0;
     font-size: 0.875rem;
-    color: #b45309;
+    color: var(--sigece-color-warning);
   }
   
   .badge-aviso {
     padding: 6px 12px;
-    background-color: #fef3c7;
+    background-color: var(--sigece-color-warning-light);
     color: #92400e;
     border-radius: 8px;
     font-size: 0.8rem;
@@ -201,7 +201,7 @@
   }
   
   .text-muted {
-    color: #9ca3af;
+    color: #94a3b8;
   }
   
   .tag-accion {
@@ -212,8 +212,8 @@
   }
   
   .tag-accion.completada {
-    background-color: #dcfce7;
-    color: #15803d;
+    background-color: var(--sigece-color-success-light);
+    color: var(--sigece-color-success);
   }
   
   .tag-accion.en_proceso {
@@ -223,5 +223,5 @@
   
   .tag-accion.pendiente {
     background-color: #f3f4f6;
-    color: #4b5563;
+    color: var(--sigece-color-text-secondary);
   }

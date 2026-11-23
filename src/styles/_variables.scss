@@ -1,0 +1,91 @@
+// ============================================================================
+// SIGECE - Sistema de Diseño Centralizado
+// Única fuente de verdad para colores, tipografía, espaciados y breakpoints.
+// ============================================================================
+
+:root {
+  /* ── Paleta de colores principal ── */
+  --sigece-color-primary: #2563eb;
+  --sigece-color-primary-hover: #1d4ed8;
+  --sigece-color-primary-light: #eff6ff;
+  --sigece-color-secondary: #64748b;
+  --sigece-color-success: #15803d;
+  --sigece-color-success-light: #dcfce7;
+  --sigece-color-warning: #b45309;
+  --sigece-color-warning-light: #fef3c7;
+  --sigece-color-error: #dc2626;
+  --sigece-color-error-light: #fef2f2;
+  --sigece-color-info: #0284c7;
+  --sigece-color-info-light: #eff6ff;
+
+  /* ── Colores de superficie y fondo ── */
+  --sigece-gradient-brand: linear-gradient(135deg, #4169e1, #4682b4);
+  --sigece-color-surface: #ffffff;
+  --sigece-color-surface-variant: #f8fafc;
+  --sigece-color-background: #f1f5f9;
+  --sigece-color-background-body: var(--sigece-gradient-brand);
+
+  /* ── Colores de texto ── */
+  --sigece-color-text-primary: #0f172a;
+  --sigece-color-text-secondary: #334155;
+  --sigece-color-text-muted: #64748b;
+  --sigece-color-text-on-primary: #ffffff;
+  --sigece-color-text-on-surface: #1e293b;
+
+  /* ── Bordes y divisores ── */
+  --sigece-color-border: #e2e8f0;
+  --sigece-color-border-focus: #2563eb;
+  --sigece-color-divider: #f1f5f9;
+
+  /* ── Tipografía ── */
+  --sigece-font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sigece-font-size-xs: 0.75rem;    /* 12px */
+  --sigece-font-size-sm: 0.875rem;   /* 14px */
+  --sigece-font-size-base: 1rem;     /* 16px */
+  --sigece-font-size-lg: 1.125rem;   /* 18px */
+  --sigece-font-size-xl: 1.5rem;     /* 24px */
+  --sigece-font-size-xxl: 2rem;      /* 32px */
+
+  --sigece-font-weight-normal: 400;
+  --sigece-font-weight-medium: 500;
+  --sigece-font-weight-semibold: 600;
+  --sigece-font-weight-bold: 700;
+
+  --sigece-line-height-tight: 1.25;
+  --sigece-line-height-normal: 1.5;
+  --sigece-line-height-relaxed: 1.75;
+
+  /* ── Espaciado ── */
+  --sigece-space-xs: 0.25rem;   /* 4px */
+  --sigece-space-sm: 0.5rem;    /* 8px */
+  --sigece-space-md: 1rem;      /* 16px */
+  --sigece-space-lg: 1.5rem;    /* 24px */
+  --sigece-space-xl: 2rem;      /* 32px */
+  --sigece-space-xxl: 3rem;     /* 48px */
+
+  /* ── Radios de borde ── */
+  --sigece-radius-sm: 0.25rem;   /* 4px */
+  --sigece-radius-md: 0.5rem;    /* 8px */
+  --sigece-radius-lg: 0.75rem;   /* 12px */
+  --sigece-radius-full: 9999px;
+
+  /* ── Sombras ── */
+  --sigece-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --sigece-shadow-md: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --sigece-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  /* ── Breakpoints responsive ── */
+  --sigece-breakpoint-sm: 640px;
+  --sigece-breakpoint-md: 768px;
+  --sigece-breakpoint-lg: 1024px;
+  --sigece-breakpoint-xl: 1280px;
+
+  /* ── Dimensiones de componentes ── */
+  --sigece-input-height: 2.5rem;     /* 40px */
+  --sigece-button-height: 2.5rem;    /* 40px */
+  --sigece-card-padding: 1.5rem;     /* 24px */
+  --sigece-dialog-max-width: 560px;
+  --sigece-header-height: 4rem;      /* 64px */
+  --sigece-sidenav-width: 16rem;     /* 260px */
+  --sigece-sidenav-mini-width: 4.5rem; /* 72px */
+}

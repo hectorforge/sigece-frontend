@@ -8,9 +8,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { debounceTime, filter, switchMap } from 'rxjs';
-import { InvolucradoRequest } from '../../../core/models/incidente.models';
+import { InvolucradoRequestDto } from '../../../core/models/dtos/incidentes';
 import { EstudianteApi } from '../../../core/services/estudiante-api';
-import { EstudianteResumen } from '../../../core/models/estudiante.models';
+import { EstudianteResumenDto } from '../../../core/models/dtos/estudiantes';
 
 @Component({
   selector: 'app-involucrado-dialog',
@@ -25,10 +25,10 @@ export class InvolucradoDialog {
   private ref = inject(MatDialogRef<InvolucradoDialog>);
   private estudiantesApi = inject(EstudianteApi);
 
-  seleccionado: EstudianteResumen | null = null;
+  seleccionado: EstudianteResumenDto | null = null;
 
   form = new FormGroup({
-    estudiante: new FormControl<string | EstudianteResumen>('', Validators.required),
+    estudiante: new FormControl<string | EstudianteResumenDto>('', Validators.required),
     rolInvolucrado: new FormControl<'VICTIMA' | 'AGRESOR' | 'TESTIGO'>('VICTIMA', { nonNullable: true }),
     observaciones: new FormControl(''),
   });
@@ -39,7 +39,7 @@ export class InvolucradoDialog {
       filter((v): v is string => typeof v === 'string' && v.trim().length >= 2),
       switchMap((v) => this.estudiantesApi.autocompletar(v.trim())),
     ),
-    { initialValue: [] as EstudianteResumen[] },
+    { initialValue: [] as EstudianteResumenDto[] },
   );
 
   constructor() {
@@ -51,13 +51,13 @@ export class InvolucradoDialog {
       });
   }
 
-  mostrar = (e: string | EstudianteResumen | null) => 
+  mostrar = (e: string | EstudianteResumenDto | null) => 
     e && typeof e !== 'string' ? `${e.apellidos}, ${e.nombres} (${e.codigoSiagie})` : '';
 
   guardar() {
     if (!this.seleccionado) return;
     const v = this.form.getRawValue();
-    const dto: InvolucradoRequest = {
+    const dto: InvolucradoRequestDto = {
       estudianteId: this.seleccionado.id,
       rolInvolucrado: v.rolInvolucrado,
       observaciones: v.observaciones || undefined,

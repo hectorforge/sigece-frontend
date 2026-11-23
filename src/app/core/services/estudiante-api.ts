@@ -1,195 +1,139 @@
-import { Injectable, inject } from '@angular/core';
+// ============================================================================
+// SIGECE - Servicio API de Estudiantes
+// Coincide con pe.gob.minedu.sigece.web.contracts.IEstudianteContractApi
+// Base: /api/v1/estudiantes
+// ============================================================================
+
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse, Pagina } from '../models/api.models';
-import { AsignarApoderadoRequest, VinculoFamiliar } from '../models/apoderado.models';
+import { ApiResponse, PagedResult } from '../models/dtos/common';
+import { AsignarApoderadoRequestDto, VinculoFamiliarResponseDto } from '../models/dtos/apoderados';
 import {
-  Estudiante,
-  EstudianteFiltro,
-  EstudianteRequest,
-  EstudianteResumen,
-  PerfilEstudiante,
-} from '../models/estudiante.models';
+  EstudianteFiltroRequestDto,
+  EstudiantePerfilResponseDto,
+  EstudianteRequestDto,
+  EstudianteResponseDto,
+  EstudianteResumenDto,
+} from '../models/dtos/estudiantes';
 
 @Injectable({ providedIn: 'root' })
 export class EstudianteApi {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/estudiantes`;
 
-  /**
-   * POST /api/v1/estudiantes
-   * Registra un nuevo estudiante vinculado a su aula (Rol: ADMINISTRADOR).
-   */
-  registrar(dto: EstudianteRequest): Observable<Estudiante> {
+  /** POST /api/v1/estudiantes - Registrar nuevo estudiante */
+  registrar(dto: EstudianteRequestDto): Observable<EstudianteResponseDto> {
     return this.http
-      .post<ApiResponse<Estudiante>>(this.base, dto)
-      .pipe(map((r) => r.data));
+      .post<ApiResponse<EstudianteResponseDto>>(this.base, dto)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * PUT /api/v1/estudiantes/{id}
-   * Actualiza los datos personales y/o aula del estudiante (Rol: ADMINISTRADOR).
-   */
-  actualizar(id: number, dto: EstudianteRequest): Observable<Estudiante> {
+  /** PUT /api/v1/estudiantes/{id} - Actualizar datos del estudiante */
+  actualizar(id: number, dto: EstudianteRequestDto): Observable<EstudianteResponseDto> {
     return this.http
-      .put<ApiResponse<Estudiante>>(`${this.base}/${id}`, dto)
-      .pipe(map((r) => r.data));
+      .put<ApiResponse<EstudianteResponseDto>>(`${this.base}/${id}`, dto)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * GET /api/v1/estudiantes/{id}
-   * Obtiene los datos de un estudiante por su ID primario.
-   */
-  obtenerPorId(id: number): Observable<Estudiante> {
+  /** GET /api/v1/estudiantes/{id} - Obtener estudiante por ID */
+  obtenerPorId(id: number): Observable<EstudianteResponseDto> {
     return this.http
-      .get<ApiResponse<Estudiante>>(`${this.base}/${id}`)
-      .pipe(map((r) => r.data));
+      .get<ApiResponse<EstudianteResponseDto>>(`${this.base}/${id}`)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * GET /api/v1/estudiantes/siagie/{codigoSiagie}
-   * Consulta un estudiante por su código oficial de matrícula SIAGIE.
-   */
-  obtenerPorCodigoSiagie(codigoSiagie: string): Observable<Estudiante> {
+  /** GET /api/v1/estudiantes/siagie/{codigo} - Obtener estudiante por código SIAGIE */
+  obtenerPorCodigoSiagie(codigoSiagie: string): Observable<EstudianteResponseDto> {
     return this.http
-      .get<ApiResponse<Estudiante>>(`${this.base}/siagie/${codigoSiagie.trim()}`)
-      .pipe(map((r) => r.data));
+      .get<ApiResponse<EstudianteResponseDto>>(`${this.base}/siagie/${codigoSiagie.trim()}`)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * GET /api/v1/estudiantes/{id}/perfil
-   * Obtiene la ficha integral del estudiante (datos, apoderados e histórico de incidencias).
-   */
-  obtenerPerfil(id: number): Observable<PerfilEstudiante> {
+  /** GET /api/v1/estudiantes/{id}/perfil - Obtener perfil integral del estudiante */
+  obtenerPerfil(id: number): Observable<EstudiantePerfilResponseDto> {
     return this.http
-      .get<ApiResponse<PerfilEstudiante>>(`${this.base}/${id}/perfil`)
-      .pipe(map((r) => r.data));
+      .get<ApiResponse<EstudiantePerfilResponseDto>>(`${this.base}/${id}/perfil`)
+      .pipe(map((r) => r.data!));
   }
 
-  /** Alias para mantener compatibilidad con vistas previas */
-  perfil(id: number): Observable<PerfilEstudiante> {
-    return this.obtenerPerfil(id);
-  }
-
-  /**
-   * GET /api/v1/estudiantes (o /buscar)
-   * Búsqueda paginada con filtros: término, aulaId, nivel, grado, sección, año escolar y estado activo.
-   */
-  buscar(f: Partial<EstudianteFiltro> = {}): Observable<Pagina<Estudiante>> {
+  /** GET /api/v1/estudiantes/buscar - Búsqueda paginada y filtrada */
+  buscar(f: Partial<EstudianteFiltroRequestDto> = {}): Observable<PagedResult<EstudianteResponseDto>> {
     let params = new HttpParams()
-      .set('page', (f.page ?? 0).toString())
-      .set('size', (f.size ?? 10).toString());
+      .set('page', String(f.page ?? 0))
+      .set('size', String(f.size ?? 10));
 
-    if (f.termino?.trim()) {
-      params = params.set('termino', f.termino.trim());
+    if (f.termino?.trim()) params = params.set('termino', f.termino.trim());
+    if (f.aulaId !== undefined && f.aulaId !== null) params = params.set('aulaId', String(f.aulaId));
+    if (f.nivel) params = params.set('nivel', f.nivel);
+    if (f.grado?.trim()) params = params.set('grado', f.grado.trim());
+    if (f.seccion?.trim()) params = params.set('seccion', f.seccion.trim().toUpperCase());
+    if (f.anioEscolar !== undefined && f.anioEscolar !== null) {
+      params = params.set('anioEscolar', String(f.anioEscolar));
     }
-    if (f.aulaId !== undefined && f.aulaId !== null && f.aulaId !== '') {
-      params = params.set('aulaId', f.aulaId.toString());
-    }
-    if (f.nivel) {
-      params = params.set('nivel', f.nivel);
-    }
-    if (f.grado?.trim()) {
-      params = params.set('grado', f.grado.trim());
-    }
-    if (f.seccion?.trim()) {
-      params = params.set('seccion', f.seccion.trim().toUpperCase());
-    }
-    if (f.anioEscolar !== undefined && f.anioEscolar !== null && f.anioEscolar !== '') {
-      params = params.set('anioEscolar', f.anioEscolar.toString());
-    }
-    if (f.activo !== undefined && f.activo !== null && f.activo !== '') {
-      params = params.set('activo', f.activo.toString());
+    if (f.activo !== undefined && f.activo !== null) {
+      params = params.set('activo', String(f.activo));
     }
 
     return this.http
-      .get<ApiResponse<Estudiante[]>>(`${this.base}/buscar`, { params })
+      .get<ApiResponse<EstudianteResponseDto[]>>(`${this.base}/buscar`, { params })
       .pipe(
         map((r) => {
-          const lista = Array.isArray(r.data)
-            ? r.data
-            : ((r.data as any)?.content ?? []);
-
-          const total =
-            r.meta?.totalElements ??
-            (r.data as any)?.totalElements ??
-            lista.length;
-
-          return { content: lista, totalElements: total };
+          const lista = r.data ?? [];
+          return {
+            content: lista,
+            totalElements: r.meta?.totalElements ?? lista.length,
+          };
         })
       );
   }
 
-  /**
-   * PATCH /api/v1/estudiantes/{id}/desactivar
-   */
+  /** PATCH /api/v1/estudiantes/{id}/desactivar */
   desactivar(id: number): Observable<void> {
     return this.http
       .patch<ApiResponse<void>>(`${this.base}/${id}/desactivar`, {})
       .pipe(map(() => void 0));
   }
 
-  /**
-   * PATCH /api/v1/estudiantes/{id}/reactivar
-   */
+  /** PATCH /api/v1/estudiantes/{id}/reactivar */
   reactivar(id: number): Observable<void> {
     return this.http
       .patch<ApiResponse<void>>(`${this.base}/${id}/reactivar`, {})
       .pipe(map(() => void 0));
   }
 
-  /**
-   * DELETE /api/v1/estudiantes/{id}
-   * Borrado lógico del estudiante (Rol: ADMINISTRADOR).
-   */
+  /** DELETE /api/v1/estudiantes/{id} - Eliminar estudiante (lógico) */
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/${id}`);
   }
 
-  // =========================================================================
-  // 5. GESTIÓN DE APODERADOS Y CONTEOS
-  // =========================================================================
-
-  /**
-   * POST /api/v1/estudiantes/{id}/apoderados
-   * Asigna un apoderado legal al estudiante definiendo parentesco y si es contacto principal.
-   */
-  asignarApoderado(id: number, dto: AsignarApoderadoRequest): Observable<VinculoFamiliar> {
+  /** POST /api/v1/estudiantes/{id}/apoderados - Asignar apoderado */
+  asignarApoderado(id: number, dto: AsignarApoderadoRequestDto): Observable<VinculoFamiliarResponseDto> {
     return this.http
-      .post<ApiResponse<VinculoFamiliar>>(`${this.base}/${id}/apoderados`, dto)
-      .pipe(map((r) => r.data));
+      .post<ApiResponse<VinculoFamiliarResponseDto>>(`${this.base}/${id}/apoderados`, dto)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * DELETE /api/v1/estudiantes/{id}/apoderados/{apoderadoId}
-   * Desvincula un apoderado del estudiante.
-   */
+  /** DELETE /api/v1/estudiantes/{id}/apoderados/{apoderadoId} - Desasignar apoderado */
   desasignarApoderado(id: number, apoderadoId: number): Observable<void> {
     return this.http
       .delete<ApiResponse<void>>(`${this.base}/${id}/apoderados/${apoderadoId}`)
       .pipe(map(() => void 0));
   }
 
-  /**
-   * GET /api/v1/estudiantes/{id}/incidentes/conteo
-   * Cuenta la cantidad de incidencias en las que el estudiante estuvo involucrado.
-   */
+  /** GET /api/v1/estudiantes/{id}/incidentes/conteo - Contar incidentes asociados */
   contarIncidentesAsociados(id: number): Observable<number> {
     return this.http
       .get<ApiResponse<number>>(`${this.base}/${id}/incidentes/conteo`)
       .pipe(map((r) => r.data ?? 0));
   }
 
-  /**
-   * GET /api/v1/estudiantes/autocompletar?termino={termino}
-   * Busca una lista reducida de hasta 5 estudiantes para campos de autocompletado.
-   */
-  autocompletar(termino: string): Observable<EstudianteResumen[]> {
+  /** GET /api/v1/estudiantes/autocompletar - Autocompletar estudiantes */
+  autocompletar(termino: string): Observable<EstudianteResumenDto[]> {
     const params = new HttpParams().set('termino', termino.trim());
-
     return this.http
-      .get<ApiResponse<EstudianteResumen[]>>(`${this.base}/autocompletar`, { params })
+      .get<ApiResponse<EstudianteResumenDto[]>>(`${this.base}/autocompletar`, { params })
       .pipe(map((r) => r.data ?? []));
   }
 }

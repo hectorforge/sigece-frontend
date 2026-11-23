@@ -9,18 +9,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, filter, map, of, switchMap } from 'rxjs';
 
-import { AulaResponseDto } from '../../../core/models/aula.models';
+import { AulaResponseDto } from '../../../core/models/dtos/aulas';
+import { UsuarioMantenimientoResponseDto } from '../../../core/models/dtos/usuarios';
 import { AulaApi } from '../../../core/services/aula-api';
 import { UsuarioApi } from '../../../core/services/usuario-api';
 import { AlertService } from '../../../core/services/alert.service';
-
-export interface UsuarioResumen {
-  id: number;
-  nombres: string;
-  apellidos: string;
-  dni: string;
-  username?: string;
-}
+import { mensajeDeError } from '../../../core/utils/api-error';
 
 @Component({
   selector: 'app-asignar-tutor-aula',
@@ -46,13 +40,12 @@ export class AsignarTutorAula {
   readonly aula = inject<AulaResponseDto>(MAT_DIALOG_DATA);
 
   guardando = signal(false);
-  tutorSeleccionado = signal<UsuarioResumen | null>(null);
+  tutorSeleccionado = signal<UsuarioMantenimientoResponseDto | null>(null);
 
   form = new FormGroup({
-    tutor: new FormControl<string | UsuarioResumen | null>('', [Validators.required]),
+    tutor: new FormControl<string | UsuarioMantenimientoResponseDto | null>('', [Validators.required]),
   });
 
-  // Búsqueda reactiva con autocompletado de docentes con rol TUTOR
   tutoresResultados = toSignal(
     this.form.controls.tutor.valueChanges.pipe(
       debounceTime(300),
@@ -61,18 +54,17 @@ export class AsignarTutorAula {
         this.usuarioApi
           .buscar({
             termino: v.trim(),
-            //rol: 'ROLE_TUTOR',
             activo: true,
             page: 0,
             size: 8,
           })
           .pipe(
-            map((p: any) => (Array.isArray(p) ? p : p.content ?? p.data ?? [])),
-            catchError(() => of([] as UsuarioResumen[]))
+            map((r) => r.content),
+            catchError(() => of([] as UsuarioMantenimientoResponseDto[]))
           )
       )
     ),
-    { initialValue: [] as UsuarioResumen[] }
+    { initialValue: [] as UsuarioMantenimientoResponseDto[] }
   );
 
   constructor() {
@@ -85,7 +77,7 @@ export class AsignarTutorAula {
       });
   }
 
-  mostrarTutor = (u: string | UsuarioResumen | null): string => {
+  mostrarTutor = (u: string | UsuarioMantenimientoResponseDto | null): string => {
     if (!u || typeof u === 'string') return '';
     return `${u.apellidos}, ${u.nombres} (DNI: ${u.dni})`;
   };
@@ -123,7 +115,7 @@ export class AsignarTutorAula {
       },
       error: (err) => {
         this.guardando.set(false);
-        this.alert.error(err?.error?.message ?? 'No se pudo asignar el tutor.');
+        this.alert.error(mensajeDeError(err, 'No se pudo asignar el tutor.'));
       },
     });
   }

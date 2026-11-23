@@ -13,7 +13,7 @@
   
   .nota {
     font-size: 0.8rem;
-    color: #64748b;
+    color: var(--sigece-color-text-muted);
     margin-top: 10px;
     font-style: italic;
   }

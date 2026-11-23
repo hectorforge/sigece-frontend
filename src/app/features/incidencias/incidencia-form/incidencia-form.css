@@ -1,43 +1,9 @@
-/* Cabecera Estandarizada */
-.cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-
-.titulos h2 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #1e293b;
-}
-
-.subtitulo {
-  margin: 4px 0 0 0;
-  font-size: 0.875rem;
-  color: #64748b;
-}
-
-.espacio {
-  flex: 1 1 auto;
-}
-
-.acciones-cabecera {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
 /* Banners de Estado Informativos */
 .banner-info {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #f1f5f9;
+  background: var(--sigece-color-background);
   color: #334155;
   padding: 12px 16px;
   border-radius: 8px;
@@ -61,7 +27,7 @@
 }
 
 .banner-error {
-  background: #fef2f2;
+  background: var(--sigece-color-error-light);
   color: #991b1b;
   border: 1px solid #fecaca;
 }
@@ -76,7 +42,7 @@
 .contenedor-formulario {
   width: 100%;
   background: var(--mat-sys-surface, #ffffff);
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--sigece-color-border);
   border-radius: 12px;
   padding: 24px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -101,20 +67,20 @@
 /* Opciones en el select de tipos */
 .opcion-tipo {
   font-weight: 500;
-  color: #1e293b;
+  color: var(--sigece-color-text-on-surface);
 }
 
 .opcion-categoria-tag {
   display: block;
   font-size: 11px;
-  color: #64748b;
+  color: var(--sigece-color-text-muted);
   line-height: 1.2;
 }
 
 /* Toggle Informativo */
 .toggle-notificacion {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--sigece-color-surface-variant);
+  border: 1px solid var(--sigece-color-border);
   border-radius: 8px;
   padding: 12px 16px;
   margin-top: 4px;
@@ -129,12 +95,12 @@
 .toggle-titulo {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--sigece-color-text-on-surface);
 }
 
 .toggle-subtitulo {
   font-size: 0.775rem;
-  color: #64748b;
+  color: var(--sigece-color-text-muted);
 }
 
 /* Barra de Acciones */
@@ -145,7 +111,7 @@
   gap: 12px;
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--sigece-color-background);
 }
 
 .btn-guardar {

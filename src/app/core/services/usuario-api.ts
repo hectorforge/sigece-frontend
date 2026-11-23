@@ -1,125 +1,128 @@
+/**
+ * Servicio API de Usuarios y Roles.
+ * Contrato: pe.gob.minedu.sigece.web.contracts.IUsuarioContractApi (/api/v1/usuarios).
+ */
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
-  CambioPasswordRequestDto,
-  RolNombre,
   RolResponseDto,
   UsuarioFiltroRequestDto,
   UsuarioMantenimientoResponseDto,
   UsuarioRegistroRequestDto,
   UsuarioRequestDto,
   UsuarioResumenResponseDto,
-} from '../models/usuario.models';
-import { ApiResponse } from '../models/api.models';
+} from '../models/dtos/usuarios';
+import { CambioPasswordRequestDto } from '../models/dtos/auth';
+import { ApiResponse, PagedResult } from '../models/dtos/common';
+import { RolNombre } from '../models/enums';
 
 @Injectable({ providedIn: 'root' })
 export class UsuarioApi {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/usuarios`;
 
-  /**
-   * Registra un nuevo usuario en el sistema (Solo Administrador)
-   */
-  registrarUsuario(dto: UsuarioRegistroRequestDto): Observable<ApiResponse<UsuarioMantenimientoResponseDto>> {
-    return this.http.post<ApiResponse<UsuarioMantenimientoResponseDto>>(this.base, dto);
+  /** POST /api/v1/usuarios - Registrar nuevo usuario. */
+  registrarUsuario(dto: UsuarioRegistroRequestDto): Observable<UsuarioMantenimientoResponseDto> {
+    return this.http
+      .post<ApiResponse<UsuarioMantenimientoResponseDto>>(this.base, dto)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * Actualiza los datos de un usuario existente por su ID
-   */
-  actualizarPerfil(usuarioId: number, dto: UsuarioRequestDto): Observable<ApiResponse<UsuarioMantenimientoResponseDto>> {
-    return this.http.put<ApiResponse<UsuarioMantenimientoResponseDto>>(`${this.base}/${usuarioId}`, dto);
+  /** PUT /api/v1/usuarios/{id} - Actualizar perfil de usuario. */
+  actualizarPerfil(usuarioId: number, dto: UsuarioRequestDto): Observable<UsuarioMantenimientoResponseDto> {
+    return this.http
+      .put<ApiResponse<UsuarioMantenimientoResponseDto>>(`${this.base}/${usuarioId}`, dto)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * Cambia la contraseña del usuario actualmente autenticado
-   */
-  cambiarPassword(dto: CambioPasswordRequestDto): Observable<ApiResponse<void>> {
-    return this.http.patch<ApiResponse<void>>(`${this.base}/cambiar-password`, dto);
+  /** PATCH /api/v1/usuarios/cambiar-password - Cambiar la propia contraseña. */
+  cambiarPassword(dto: CambioPasswordRequestDto): Observable<void> {
+    return this.http
+      .patch<ApiResponse<void>>(`${this.base}/cambiar-password`, dto)
+      .pipe(map(() => void 0));
   }
 
-  /**
-   * Restablece la contraseña de un usuario a su formato por defecto (Solo Administrador)
-   */
-  restablecerPassword(usuarioId: number): Observable<ApiResponse<void>> {
-    return this.http.patch<ApiResponse<void>>(`${this.base}/${usuarioId}/restablecer-password`, {});
+  /** PATCH /api/v1/usuarios/{id}/restablecer-password - Restablecer contraseña (Admin). */
+  restablecerPassword(usuarioId: number): Observable<void> {
+    return this.http
+      .patch<ApiResponse<void>>(`${this.base}/${usuarioId}/restablecer-password`, {})
+      .pipe(map(() => void 0));
   }
 
-  /**
-   * Realiza la baja lógica de un usuario
-   */
-  desactivarUsuario(usuarioId: number): Observable<ApiResponse<void>> {
-    return this.http.patch<ApiResponse<void>>(`${this.base}/${usuarioId}/desactivar`, {});
+  /** PATCH /api/v1/usuarios/{id}/desactivar - Desactivar usuario. */
+  desactivarUsuario(usuarioId: number): Observable<void> {
+    return this.http
+      .patch<ApiResponse<void>>(`${this.base}/${usuarioId}/desactivar`, {})
+      .pipe(map(() => void 0));
   }
 
-  /**
-   * Reactiva a un usuario previamente desactivado
-   */
-  reactivarUsuario(usuarioId: number): Observable<ApiResponse<void>> {
-    return this.http.patch<ApiResponse<void>>(`${this.base}/${usuarioId}/reactivar`, {});
+  /** PATCH /api/v1/usuarios/{id}/reactivar - Reactivar usuario. */
+  reactivarUsuario(usuarioId: number): Observable<void> {
+    return this.http
+      .patch<ApiResponse<void>>(`${this.base}/${usuarioId}/reactivar`, {})
+      .pipe(map(() => void 0));
   }
 
-  /**
-   * Obtiene la ficha completa de un usuario por su ID
-   */
-  obtenerPorId(usuarioId: number): Observable<ApiResponse<UsuarioMantenimientoResponseDto>> {
-    return this.http.get<ApiResponse<UsuarioMantenimientoResponseDto>>(`${this.base}/${usuarioId}`);
+  /** GET /api/v1/usuarios/{id} - Obtener usuario por ID. */
+  obtenerPorId(usuarioId: number): Observable<UsuarioMantenimientoResponseDto> {
+    return this.http
+      .get<ApiResponse<UsuarioMantenimientoResponseDto>>(`${this.base}/${usuarioId}`)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * Obtiene la ficha de un usuario por su nombre de usuario (username)
-   */
-  obtenerPorUsername(username: string): Observable<ApiResponse<UsuarioMantenimientoResponseDto>> {
-    return this.http.get<ApiResponse<UsuarioMantenimientoResponseDto>>(`${this.base}/username/${username}`);
+  /** GET /api/v1/usuarios/username/{username} - Obtener usuario por username. */
+  obtenerPorUsername(username: string): Observable<UsuarioMantenimientoResponseDto> {
+    return this.http
+      .get<ApiResponse<UsuarioMantenimientoResponseDto>>(`${this.base}/username/${username}`)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * Búsqueda paginada y con filtros de usuarios
-   */
-  buscar(filtro?: UsuarioFiltroRequestDto): Observable<ApiResponse<UsuarioMantenimientoResponseDto[]>> {
+  /** GET /api/v1/usuarios/buscar - Búsqueda paginada y filtrada de usuarios. */
+  buscar(filtro?: UsuarioFiltroRequestDto): Observable<PagedResult<UsuarioMantenimientoResponseDto>> {
     let params = new HttpParams();
-
     if (filtro) {
-      if (filtro.termino) {
-        params = params.set('termino', filtro.termino);
-      }
-      if (filtro.roleId !== undefined && filtro.roleId !== null) {
-        params = params.set('roleId', filtro.roleId.toString());
-      }
-      if (filtro.activo !== undefined && filtro.activo !== null) {
-        params = params.set('activo', filtro.activo.toString());
-      }
-      if (filtro.page !== undefined && filtro.page !== null) {
-        params = params.set('page', filtro.page.toString());
-      }
-      if (filtro.size !== undefined && filtro.size !== null) {
-        params = params.set('size', filtro.size.toString());
-      }
+      if (filtro.termino?.trim()) params = params.set('termino', filtro.termino.trim());
+      if (filtro.roleId !== undefined && filtro.roleId !== null) params = params.set('roleId', String(filtro.roleId));
+      if (filtro.activo !== undefined && filtro.activo !== null) params = params.set('activo', String(filtro.activo));
+      if (filtro.page !== undefined && filtro.page !== null) params = params.set('page', String(filtro.page));
+      if (filtro.size !== undefined && filtro.size !== null) params = params.set('size', String(filtro.size));
     }
-
-    return this.http.get<ApiResponse<UsuarioMantenimientoResponseDto[]>>(`${this.base}/buscar`, { params });
+    return this.http
+      .get<ApiResponse<UsuarioMantenimientoResponseDto[]>>(`${this.base}/buscar`, { params })
+      .pipe(
+        map((r) => ({
+          content: r.data ?? [],
+          totalElements: r.meta?.totalElements ?? (r.data ?? []).length,
+          meta: r.meta,
+        })),
+      );
   }
 
-  /**
-   * Lista usuarios activos por un rol específico y su conteo de casos asignados
-   */
-  listarPorRol(rol: RolNombre): Observable<ApiResponse<UsuarioResumenResponseDto[]>> {
-    return this.http.get<ApiResponse<UsuarioResumenResponseDto[]>>(`${this.base}/rol/${rol}`);
+  /** GET /api/v1/usuarios/rol/{rol} - Listar usuarios por rol. */
+  listarPorRol(rol: RolNombre): Observable<UsuarioResumenResponseDto[]> {
+    return this.http
+      .get<ApiResponse<UsuarioResumenResponseDto[]>>(`${this.base}/rol/${rol}`)
+      .pipe(map((r) => r.data ?? []));
   }
 
-  /**
-   * Obtiene el número de expedientes activos asignados a un usuario
-   */
-  contarCasosActivosAsignados(usuarioId: number): Observable<ApiResponse<number>> {
-    return this.http.get<ApiResponse<number>>(`${this.base}/${usuarioId}/casos-activos/conteo`);
+  /** GET /api/v1/usuarios/{id}/casos-activos/conteo - Contar casos activos asignados. */
+  contarCasosActivosAsignados(usuarioId: number): Observable<number> {
+    return this.http
+      .get<ApiResponse<number>>(`${this.base}/${usuarioId}/casos-activos/conteo`)
+      .pipe(map((r) => r.data ?? 0));
   }
 
-  /**
-   * Obtiene el catálogo completo de roles del sistema
-   */
-  listarRoles(): Observable<ApiResponse<RolResponseDto[]>> {
-    return this.http.get<ApiResponse<RolResponseDto[]>>(`${this.base}/roles`);
+  /** GET /api/v1/usuarios/roles - Catálogo de roles disponibles. */
+  listarRoles(): Observable<RolResponseDto[]> {
+    return this.http
+      .get<ApiResponse<RolResponseDto[]>>(`${this.base}/roles`)
+      .pipe(map((r) => r.data ?? []));
+  }
+
+  /** DELETE /api/v1/usuarios/{id} - Eliminar usuario. */
+  eliminar(usuarioId: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/${usuarioId}`);
   }
 }

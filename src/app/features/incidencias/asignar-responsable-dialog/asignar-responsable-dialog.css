@@ -1,0 +1,36 @@
+h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--sigece-space-sm);
+}
+
+.dialog-desc {
+  color: var(--sigece-color-text-muted);
+  font-size: var(--sigece-font-size-sm);
+  margin-bottom: var(--sigece-space-md);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sigece-space-md);
+  min-width: 420px;
+}
+
+.opcion-usuario {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--sigece-line-height-tight);
+  padding: var(--sigece-space-xs) 0;
+}
+
+.opcion-usuario small {
+  color: var(--sigece-color-text-muted);
+  font-size: var(--sigece-font-size-xs);
+}
+
+@media (max-width: 639px) {
+  .formulario {
+    min-width: 0;
+  }
+}

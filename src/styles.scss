@@ -1,0 +1,39 @@
+// SIGECE - Hojas de estilos globales
+@use 'styles/variables' as *;
+@use 'styles/components' as *;
+
+// Base de la aplicación
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--sigece-font-family);
+  font-size: var(--sigece-font-size-base);
+  font-weight: var(--sigece-font-weight-normal);
+  line-height: var(--sigece-line-height-normal);
+  color: var(--sigece-color-text-primary);
+  background: var(--sigece-color-background-body);
+  background-attachment: fixed;
+  color-scheme: light;
+}
+
+app-root {
+  display: block;
+  height: 100%;
+}
+
+.menu-usuario {
+  --mat-menu-container-color: #ffffff;
+  --mat-menu-container-shape: 8px;
+  --mat-menu-item-label-text-color: var(--sigece-color-text-primary);
+  --mat-menu-item-icon-color: var(--sigece-color-primary);
+  --mat-menu-item-hover-state-layer-color: rgb(37 99 235 / 0.12);
+  --mat-menu-item-focus-state-layer-color: rgb(37 99 235 / 0.12);
+}
+
+.swal2-container {
+  z-index: 2000 !important;
+}

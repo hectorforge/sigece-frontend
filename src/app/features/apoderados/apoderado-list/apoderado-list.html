@@ -24,7 +24,7 @@
     <input
       matInput
       placeholder="Ej. Juan Pérez o 47852196"
-      (input)="cambiar({ termino: $any($event.target).value })"
+      #terminoInput (input)="cambiar({ termino: terminoInput.value })"
     />
     <mat-icon matSuffix>search</mat-icon>
   </mat-form-field>
@@ -42,7 +42,6 @@
 
 <div class="contenedor-tabla">
   <table mat-table [dataSource]="resultado()?.content ?? []">
-    <!-- Documento -->
     <ng-container matColumnDef="documento">
       <th mat-header-cell *matHeaderCellDef>Documento</th>
       <td mat-cell *matCellDef="let a" class="col-documento">
@@ -50,7 +49,6 @@
       </td>
     </ng-container>
 
-    <!-- Apoderado -->
     <ng-container matColumnDef="nombre">
       <th mat-header-cell *matHeaderCellDef>Apoderado</th>
       <td mat-cell *matCellDef="let a" class="col-nombre">
@@ -58,7 +56,6 @@
       </td>
     </ng-container>
 
-    <!-- Teléfono -->
     <ng-container matColumnDef="telefono">
       <th mat-header-cell *matHeaderCellDef>Teléfono</th>
       <td mat-cell *matCellDef="let a">
@@ -73,7 +70,6 @@
       </td>
     </ng-container>
 
-    <!-- Correo -->
     <ng-container matColumnDef="correo">
       <th mat-header-cell *matHeaderCellDef>Correo electrónico</th>
       <td mat-cell *matCellDef="let a">
@@ -88,7 +84,6 @@
       </td>
     </ng-container>
 
-    <!-- Acciones -->
     <ng-container matColumnDef="acciones">
       <th mat-header-cell *matHeaderCellDef class="col-acciones"></th>
       <td mat-cell *matCellDef="let a" class="col-acciones">

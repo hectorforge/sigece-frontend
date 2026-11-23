@@ -10,26 +10,20 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatIconModule } from '@angular/material/icon';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, filter, map, of, switchMap } from 'rxjs';
-import Swal from 'sweetalert2';
-
+import { AlertService } from '../../../core/services/alert.service';
+import { mensajeDeError } from '../../../core/utils/api-error';
+import { ApiResponse } from '../../../core/models/dtos/common';
 import { AulaApi } from '../../../core/services/aula-api';
 import { UsuarioApi } from '../../../core/services/usuario-api';
-import { Nivel } from '../../../core/models/enums';
-import { AulaRequest } from '../../../core/models/aula.models';
+import { NIVELES, Nivel } from '../../../core/models/enums';
+import { AulaRequestDto } from '../../../core/models/dtos/aulas';
+import { UsuarioMantenimientoResponseDto } from '../../../core/models/dtos/usuarios';
 
 export interface AulaDataDialog {
   nivel?: Nivel;
   grado?: string;
   seccion?: string;
   anioEscolar?: number;
-}
-
-export interface UsuarioResumen {
-  id: number;
-  nombres: string;
-  apellidos: string;
-  dni: string;
-  username?: string;
 }
 
 @Component({
@@ -53,16 +47,16 @@ export class AulaForm {
   private readonly api = inject(AulaApi);
   private readonly usuarioApi = inject(UsuarioApi);
   private readonly ref = inject(MatDialogRef<AulaForm>);
+  private readonly alert = inject(AlertService);
   readonly datos = inject<AulaDataDialog | null>(MAT_DIALOG_DATA);
 
-  readonly niveles: Nivel[] = ['INICIAL', 'PRIMARIA', 'SECUNDARIA'];
+  readonly niveles = NIVELES;
   readonly anioActual = new Date().getFullYear();
 
   guardando = signal(false);
   backendError = signal<string | null>(null);
 
-  // Almacena el tutor que ha sido seleccionado del autocompletado
-  tutorSeleccionado = signal<UsuarioResumen | null>(null);
+  tutorSeleccionado = signal<UsuarioMantenimientoResponseDto | null>(null);
 
   form = this.fb.group({
     nivel: [(this.datos?.nivel ?? 'SECUNDARIA') as Nivel, [Validators.required]],
@@ -78,11 +72,9 @@ export class AulaForm {
       this.datos?.anioEscolar ?? this.anioActual,
       [Validators.required, Validators.min(2000), Validators.max(2100)],
     ],
-    // Control que maneja el texto del input o el objeto seleccionado
-    tutor: new FormControl<string | UsuarioResumen | null>(''),
+    tutor: new FormControl<string | UsuarioMantenimientoResponseDto | null>(''),
   });
 
-  // Búsqueda reactiva idéntica a InvolucradoDialog
   tutoresResultados = toSignal(
     this.form.controls.tutor.valueChanges.pipe(
       debounceTime(300),
@@ -91,18 +83,17 @@ export class AulaForm {
         this.usuarioApi
           .buscar({
             termino: v.trim(),
-            //rol: 'ROLE_TUTOR',
             activo: true,
             page: 0,
             size: 8,
           })
           .pipe(
-            map((p: any) => (Array.isArray(p) ? p : p.content ?? p.data ?? [])),
-            catchError(() => of([] as UsuarioResumen[]))
+            map((r) => r.content),
+            catchError(() => of([] as UsuarioMantenimientoResponseDto[]))
           )
       )
     ),
-    { initialValue: [] as UsuarioResumen[] }
+    { initialValue: [] as UsuarioMantenimientoResponseDto[] }
   );
 
   constructor() {
@@ -116,8 +107,7 @@ export class AulaForm {
       });
   }
 
-  // Función para formatear lo que se muestra en el input al seleccionar una opción
-  mostrarTutor = (u: string | UsuarioResumen | null): string => {
+  mostrarTutor = (u: string | UsuarioMantenimientoResponseDto | null): string => {
     if (!u || typeof u === 'string') return '';
     return `${u.apellidos}, ${u.nombres} (DNI: ${u.dni})`;
   };
@@ -131,7 +121,6 @@ export class AulaForm {
   guardar(): void {
     this.backendError.set(null);
 
-    // Validación: si escribió texto pero no seleccionó a nadie del autocompletado
     const valorTutorInput = this.form.controls.tutor.value;
     if (typeof valorTutorInput === 'string' && valorTutorInput.trim().length > 0 && !this.tutorSeleccionado()) {
       this.form.controls.tutor.setErrors({ noSeleccionado: true });
@@ -148,7 +137,7 @@ export class AulaForm {
     const v = this.form.getRawValue();
     const tutor = this.tutorSeleccionado();
 
-    const dto: AulaRequest = {
+    const dto: AulaRequestDto = {
       nivel: v.nivel!,
       grado: v.grado!.trim(),
       seccion: v.seccion!.trim().toUpperCase(),
@@ -159,13 +148,7 @@ export class AulaForm {
     this.api.registrarAula(dto).subscribe({
       next: () => {
         this.guardando.set(false);
-        Swal.fire({
-          icon: 'success',
-          title: '¡Aula Registrada!',
-          text: `El aula ${dto.grado}° "${dto.seccion}" (${dto.nivel}) fue creada exitosamente.`,
-          timer: 2000,
-          showConfirmButton: false,
-        });
+        this.alert.exito('¡Aula Registrada!', `El aula ${dto.grado}° "${dto.seccion}" (${dto.nivel}) fue creada exitosamente.`);
         this.ref.close(true);
       },
       error: (err: HttpErrorResponse) => {
@@ -175,30 +158,22 @@ export class AulaForm {
     });
   }
 
-  cancelar(): void {
+  async cancelar(): Promise<void> {
     if (this.form.dirty) {
-      Swal.fire({
-        title: '¿Deseas salir?',
-        text: 'Tienes cambios sin guardar que se perderán.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, salir',
-        cancelButtonText: 'Cancelar',
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-      }).then((result) => {
-        if (result.isConfirmed) {
-          this.ref.close(false);
-        }
-      });
+      const confirmar = await this.alert.confirmarPeligro(
+        '¿Deseas salir?',
+        'Tienes cambios sin guardar que se perderán.',
+        'Sí, salir',
+      );
+      if (confirmar) this.ref.close(false);
     } else {
       this.ref.close(false);
     }
   }
 
   private manejarError(err: HttpErrorResponse): void {
-    const body = err.error;
-    const errores = body?.errors as Record<string, string> | undefined;
+    const body = err.error as Partial<ApiResponse<unknown>> | null;
+    const errores = body?.error?.details;
 
     if (errores && typeof errores === 'object') {
       for (const [campo, mensaje] of Object.entries(errores)) {
@@ -210,16 +185,9 @@ export class AulaForm {
       }
     }
 
-    const mensajeGeneral =
-      body?.message ?? body?.mensaje ?? 'Ocurrió un error al registrar el aula.';
+    const mensajeGeneral = mensajeDeError(err, 'Ocurrió un error al registrar el aula.');
     this.backendError.set(mensajeGeneral);
-
-    Swal.fire({
-      icon: 'error',
-      title: 'Error al registrar',
-      text: mensajeGeneral,
-      confirmButtonText: 'Entendido',
-    });
+    this.alert.error(mensajeGeneral, 'Error al registrar');
   }
 
   errorBackend(campo: string): string | null {

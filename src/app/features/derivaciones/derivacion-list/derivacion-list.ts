@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,15 +13,17 @@ import { GRAVEDADES } from '../../../core/models/enums';
 import { AlertService } from '../../../core/services/alert.service';
 import { SiseveApiService } from '../../../core/services/siseve-api';
 import {
-  ModoDerivacion,
-  SiseveDerivacionRequest,
-  SiseveDerivacionResponse,
-  SiseveEvaluacion,
-  SisevePendiente,
-} from '../../../core/models/siseve-api.models';
+  SiseveDerivacionRequestDto,
+  SiseveDerivacionResponseDto,
+  SiseveEvaluacionResponseDto,
+  SisevePendienteResponseDto,
+} from '../../../core/models/dtos/siseve';
+import { ModoDerivacion } from '../../../core/models/enums';
 import { MatMenuModule } from '@angular/material/menu';
 import { Auth } from '../../../core/auth/auth';
 import { ReporteApi } from '../../../core/services/reporte-api';
+import { mensajeDeError } from '../../../core/utils/api-error';
+import { GravedadChip } from '../../../shared/gravedad-chip/gravedad-chip';
 
 @Component({
   selector: 'app-derivacion-list',
@@ -37,7 +39,8 @@ import { ReporteApi } from '../../../core/services/reporte-api';
     MatSelectModule,
     MatButtonModule,
     MatIconModule,
-    MatMenuModule
+    MatMenuModule,
+    GravedadChip,
   ],
   templateUrl: './derivacion-list.html',
   styleUrl: './derivacion-list.css',
@@ -53,11 +56,9 @@ export class DerivacionList implements OnInit {
 
   readonly gravedades = GRAVEDADES;
 
-  // Columnas de tablas
   readonly columnasPendientes = ['codigo', 'fecha', 'tipo', 'gravedad', 'plazo', 'alertas', 'acciones'];
   readonly columnasDerivadas = ['codigo', 'codigoSiseve', 'fechaReporte', 'derivadoPor', 'observaciones'];
 
-  // Estados reactivos
   bandeja = signal<'PENDIENTES' | 'DERIVADOS'>('PENDIENTES');
   cargando = signal(false);
   guardando = signal(false);
@@ -71,18 +72,15 @@ export class DerivacionList implements OnInit {
     tamano: 10,
   });
 
-  // Datos del backend
-  listaPendientes = signal<SisevePendiente[]>([]);
-  listaDerivadas = signal<SiseveDerivacionResponse[]>([]);
+  listaPendientes = signal<SisevePendienteResponseDto[]>([]);
+  listaDerivadas = signal<SiseveDerivacionResponseDto[]>([]);
 
-  // Estados de modales
-  casoAEvaluar = signal<SiseveEvaluacion | null>(null);
-  casoADerivar = signal<SisevePendiente | null>(null);
+  casoAEvaluar = signal<SiseveEvaluacionResponseDto | null>(null);
+  casoADerivar = signal<SisevePendienteResponseDto | null>(null);
 
-  // Formulario reactivo
-  formDerivacion: FormGroup = this.fb.group({
+  readonly formDerivacion = this.fb.nonNullable.group({
     codigoSiseve: ['', [Validators.required, Validators.pattern(/^\S+.*$/)]],
-    modoDerivacion: ['MANUAL_PORTAL' as ModoDerivacion, [Validators.required]],
+    modoDerivacion: ['MANUAL' as ModoDerivacion, [Validators.required]],
     observacionesSiseve: [''],
   });
 
@@ -90,7 +88,6 @@ export class DerivacionList implements OnInit {
     this.cargarDatos();
   }
 
-  // ================= LLAMADAS AL SERVICIO =================
 
   cargarDatos(): void {
     this.cargando.set(true);
@@ -103,7 +100,7 @@ export class DerivacionList implements OnInit {
         },
         error: (err) => {
           this.cargando.set(false);
-          this.alert.error('Error al cargar', err?.error?.message || 'No se pudieron obtener los casos pendientes.');
+          this.alert.error(mensajeDeError(err, 'No se pudieron obtener los casos pendientes.'), 'Error al cargar');
         },
       });
     } else {
@@ -114,16 +111,14 @@ export class DerivacionList implements OnInit {
         },
         error: (err) => {
           this.cargando.set(false);
-          this.alert.error('Error al cargar', err?.error?.message || 'No se pudieron obtener los casos derivados.');
+          this.alert.error(mensajeDeError(err, 'No se pudieron obtener los casos derivados.'), 'Error al cargar');
         },
       });
     }
   }
 
-  // ================= FILTRADO Y PAGINACIÓN =================
 
-  // 1. Filtrado de pendientes
-  pendientesFiltrados = computed<SisevePendiente[]>(() => {
+  pendientesFiltrados = computed<SisevePendienteResponseDto[]>(() => {
     const texto = this.filtro().texto.toLowerCase().trim();
     const grav = this.filtro().gravedad;
     const urg = this.filtro().urgente;
@@ -145,8 +140,7 @@ export class DerivacionList implements OnInit {
     });
   });
 
-  // 2. Filtrado de derivadas
-  derivadasFiltradas = computed<SiseveDerivacionResponse[]>(() => {
+  derivadasFiltradas = computed<SiseveDerivacionResponseDto[]>(() => {
     const texto = this.filtro().texto.toLowerCase().trim();
 
     return this.listaDerivadas().filter((item) => {
@@ -160,25 +154,22 @@ export class DerivacionList implements OnInit {
     });
   });
 
-  // Total de elementos según los filtros activos para sincronizar el paginador
   totalElementos = computed(() => {
     return this.bandeja() === 'PENDIENTES'
       ? this.pendientesFiltrados().length
       : this.derivadasFiltradas().length;
   });
 
-  // Elementos paginados para las tablas
-  pendientesPaginados = computed<SisevePendiente[]>(() => {
+  pendientesPaginados = computed<SisevePendienteResponseDto[]>(() => {
     const inicio = this.filtro().pagina * this.filtro().tamano;
     return this.pendientesFiltrados().slice(inicio, inicio + this.filtro().tamano);
   });
 
-  derivadasPaginadas = computed<SiseveDerivacionResponse[]>(() => {
+  derivadasPaginadas = computed<SiseveDerivacionResponseDto[]>(() => {
     const inicio = this.filtro().pagina * this.filtro().tamano;
     return this.derivadasFiltradas().slice(inicio, inicio + this.filtro().tamano);
   });
 
-  // ================= EVENTOS DE INTERFAZ =================
 
   cambiarBandeja(nuevaBandeja: 'PENDIENTES' | 'DERIVADOS'): void {
     this.bandeja.set(nuevaBandeja);
@@ -194,9 +185,8 @@ export class DerivacionList implements OnInit {
     this.filtro.update((f) => ({ ...f, pagina: e.pageIndex, tamano: e.pageSize }));
   }
 
-  // ================= EVALUACIÓN =================
 
-  abrirEvaluacion(caso: SisevePendiente): void {
+  abrirEvaluacion(caso: SisevePendienteResponseDto): void {
     this.evaluandoId.set(caso.incidenteId);
 
     this.siseveApi.evaluarCaso(caso.incidenteId).subscribe({
@@ -206,10 +196,7 @@ export class DerivacionList implements OnInit {
       },
       error: (err) => {
         this.evaluandoId.set(null);
-        this.alert.error(
-          'Error de consulta',
-          err?.error?.message || 'No se pudo obtener la evaluación técnica del caso.'
-        );
+        this.alert.error(mensajeDeError(err, 'No se pudo obtener la evaluación técnica del caso.'), 'Error de consulta');
       },
     });
   }
@@ -233,21 +220,17 @@ export class DerivacionList implements OnInit {
       },
       error: (err) => {
         this.exportandoDerivaciones.set(false);
-        this.alert.error(
-          err?.error?.message || 'No se pudo generar el reporte de derivaciones.',
-          'Error de exportación'
-        );
+        this.alert.error(mensajeDeError(err, 'No se pudo generar el reporte de derivaciones.'), 'Error de exportación');
       },
     });
   }
 
-  // ================= DERIVACIÓN =================
 
-  abrirDerivar(caso: SisevePendiente): void {
+  abrirDerivar(caso: SisevePendienteResponseDto): void {
     this.casoADerivar.set(caso);
     this.formDerivacion.reset({
       codigoSiseve: '',
-      modoDerivacion: 'MANUAL_PORTAL',
+      modoDerivacion: 'MANUAL',
       observacionesSiseve: '',
     });
   }
@@ -277,7 +260,7 @@ export class DerivacionList implements OnInit {
 
     this.guardando.set(true);
 
-    const payload: SiseveDerivacionRequest = {
+    const payload: SiseveDerivacionRequestDto = {
       codigoSiseve: val.codigoSiseve.trim(),
       modoDerivacion: val.modoDerivacion,
       observacionesSiseve: val.observacionesSiseve?.trim() || undefined,
@@ -292,10 +275,7 @@ export class DerivacionList implements OnInit {
       },
       error: (err) => {
         this.guardando.set(false);
-        this.alert.error(
-          'Error al registrar derivación',
-          err?.error?.message || 'Ocurrió un error al procesar la derivación.'
-        );
+        this.alert.error(mensajeDeError(err, 'Ocurrió un error al procesar la derivación.'), 'Error al registrar derivación');
       },
     });
   }

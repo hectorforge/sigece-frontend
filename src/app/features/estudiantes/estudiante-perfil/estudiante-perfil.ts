@@ -8,11 +8,12 @@ import { MatTableModule } from '@angular/material/table';
 import { DatePipe } from '@angular/common';
 
 import { Auth } from '../../../core/auth/auth';
-import { VinculoFamiliar } from '../../../core/models/apoderado.models';
-import { PerfilEstudiante } from '../../../core/models/estudiante.models';
+import { VinculoFamiliarResponseDto } from '../../../core/models/dtos/apoderados';
+import { EstudiantePerfilResponseDto } from '../../../core/models/dtos/estudiantes';
 import { ApoderadoApi } from '../../../core/services/apoderado-api';
 import { EstudianteApi } from '../../../core/services/estudiante-api';
 import { AlertService } from '../../../core/services/alert.service';
+import { mensajeDeError } from '../../../core/utils/api-error';
 import { AsignarApoderado } from '../asignar-apoderado/asignar-apoderado';
 
 @Component({
@@ -40,7 +41,7 @@ export class EstudiantePerfil {
   readonly puedeEditar = inject(Auth).tieneRol(['ROLE_ADMINISTRADOR']);
   readonly columnas = ['nombre', 'documento', 'parentesco', 'contacto', 'principal', 'acciones'];
 
-  perfil = signal<PerfilEstudiante | null>(null);
+  perfil = signal<EstudiantePerfilResponseDto | null>(null);
   error = signal(false);
 
   constructor() {
@@ -48,7 +49,7 @@ export class EstudiantePerfil {
   }
 
   cargar(): void {
-    this.api.perfil(this.id).subscribe({
+    this.api.obtenerPerfil(this.id).subscribe({
       next: (p) => {
         this.perfil.set(p);
         this.error.set(false);
@@ -58,7 +59,7 @@ export class EstudiantePerfil {
   }
 
   asignar(): void {
-    const tienePrincipal = this.perfil()?.apoderados.some((a) => a.esContactoPrincipal) ?? false;
+    const tienePrincipal = this.perfil()?.apoderados.some((a: VinculoFamiliarResponseDto) => a.esContactoPrincipal) ?? false;
 
     this.dialog
       .open(AsignarApoderado, {
@@ -74,7 +75,7 @@ export class EstudiantePerfil {
       });
   }
 
-  async hacerPrincipal(v: VinculoFamiliar): Promise<void> {
+  async hacerPrincipal(v: VinculoFamiliarResponseDto): Promise<void> {
     const confirmar = await this.alert.confirmar(
       '¿Designar contacto principal?',
       `¿Deseas establecer a ${v.nombreApoderado} como el contacto principal para las notificaciones y avisos?`,
@@ -92,17 +93,13 @@ export class EstudiantePerfil {
         this.cargar();
       },
       error: (err) => {
-        const errorMsg =
-          err?.error?.message ??
-          err?.error?.mensaje ??
-          err?.message ??
-          'No se pudo actualizar el contacto principal.';
+        const errorMsg = mensajeDeError(err, 'No se pudo actualizar el contacto principal.');
         this.alert.error(errorMsg, 'Error al actualizar');
       },
     });
   }
 
-  async quitar(v: VinculoFamiliar): Promise<void> {
+  async quitar(v: VinculoFamiliarResponseDto): Promise<void> {
     const confirmado = await this.alert.confirmarPeligro(
       `¿Desvincular a ${v.nombreApoderado}?`,
       'El apoderado dejará de estar asociado a este estudiante.',
@@ -120,11 +117,7 @@ export class EstudiantePerfil {
         this.cargar();
       },
       error: (err) => {
-        const errorMsg =
-          err?.error?.message ??
-          err?.error?.mensaje ??
-          err?.message ??
-          'No se pudo desvincular al apoderado.';
+        const errorMsg = mensajeDeError(err, 'No se pudo desvincular al apoderado.');
         this.alert.error(errorMsg, 'Error al desvincular');
       },
     });

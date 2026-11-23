@@ -25,7 +25,7 @@ import {
 } from '../../../core/models/enums';
 import { IncidenteApi } from '../../../core/services/incidente-api';
 import { TipoIncidenciaApi } from '../../../core/services/tipo-incidencia-api';
-import { TipoIncidencia } from '../../../core/models/tipo-incidencia.models';
+import { TipoIncidenciaResponseDto } from '../../../core/models/dtos/tipos-incidencia';
 
 /** Fecha y hora local en formato estándar para <input type="datetime-local"> */
 const ahoraLocal = (): string => {
@@ -68,7 +68,6 @@ export class IncidenciaForm {
   private readonly router = inject(Router);
   private readonly snack = inject(MatSnackBar);
 
-  // Enums y diccionarios para la plantilla
   readonly gravedades = GRAVEDADES;
   readonly gravedadLabels = GRAVEDAD_LABELS;
   readonly mediosOcurrencia = MEDIOS_OCURRENCIA;
@@ -85,11 +84,11 @@ export class IncidenciaForm {
     this.tiposApi.listarActivos().pipe(
       catchError(() => {
         this.errorTipos.set(true);
-        return of([] as TipoIncidencia[]);
+        return of([] as TipoIncidenciaResponseDto[]);
       }),
       finalize(() => this.cargandoTipos.set(false))
     ),
-    { initialValue: [] as TipoIncidencia[] }
+    { initialValue: [] as TipoIncidenciaResponseDto[] }
   );
 
   form = this.fb.nonNullable.group({
@@ -138,22 +137,18 @@ export class IncidenciaForm {
     }
 
     const v = this.form.getRawValue();
-    const tipo = this.tipos().find((t) => t.id === v.tipoIncidenciaId);
     this.guardando.set(true);
 
     this.api
-      .registrar(
-        {
-          tipoIncidenciaId: v.tipoIncidenciaId!,
-          gravedad: v.gravedad as Gravedad,
-          descripcion: v.descripcion.trim(),
-          lugarOcurrencia: v.lugarOcurrencia.trim(),
-          medioOcurrencia: v.medioOcurrencia as MedioOcurrencia,
-          fechaOcurrencia: new Date(v.fechaOcurrencia).toISOString(),
-          notificarApoderado: v.notificarApoderado,
-        },
-        tipo?.nombre
-      )
+      .registrar({
+        tipoIncidenciaId: v.tipoIncidenciaId!,
+        gravedad: v.gravedad as Gravedad,
+        descripcion: v.descripcion.trim(),
+        lugarOcurrencia: v.lugarOcurrencia.trim(),
+        medioOcurrencia: v.medioOcurrencia,
+        fechaOcurrencia: new Date(v.fechaOcurrencia).toISOString(),
+        notificarApoderado: v.notificarApoderado,
+      })
       .subscribe({
         next: (inc) => {
           this.snack.open(

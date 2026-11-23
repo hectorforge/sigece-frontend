@@ -10,7 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, debounceTime, map, of, startWith, switchMap } from 'rxjs';
-import { Apoderado } from '../../../core/models/apoderado.models';
+import { ApoderadoResponseDto } from '../../../core/models/dtos/apoderados';
 import { PARENTESCOS, Parentesco } from '../../../core/models/enums';
 import { ApoderadoApi } from '../../../core/services/apoderado-api';
 import { EstudianteApi } from '../../../core/services/estudiante-api';
@@ -35,7 +35,7 @@ export class AsignarApoderado {
   guardando = signal(false);
 
   form = this.fb.nonNullable.group({
-    apoderado: [null as Apoderado | string | null, seleccionValida],
+    apoderado: [null as ApoderadoResponseDto | string | null, seleccionValida],
     parentesco: ['PADRE' as Parentesco, Validators.required],
     esContactoPrincipal: [!this.data.tienePrincipal],
   });
@@ -51,12 +51,12 @@ export class AsignarApoderado {
       debounceTime(300),
       map(v => (typeof v === 'string' ? v : '')),
       switchMap(t => this.apoderadoApi.buscar({ termino: t, tipoDocumento: '', page: 0, size: 8 }).pipe(
-        map(r => r.content), catchError(() => of([] as Apoderado[])))),
+        map(r => r.content), catchError(() => of([] as ApoderadoResponseDto[])))),
     ),
-    { initialValue: [] as Apoderado[] },
+    { initialValue: [] as ApoderadoResponseDto[] },
   );
 
-  mostrar = (a: Apoderado | string | null) =>
+  mostrar = (a: ApoderadoResponseDto | string | null) =>
     a && typeof a === 'object' ? `${a.apellidos}, ${a.nombres} · ${a.numeroDocumento}` : '';
 
   guardar() {
@@ -64,7 +64,7 @@ export class AsignarApoderado {
     this.guardando.set(true);
     const v = this.form.getRawValue();
     this.estudianteApi.asignarApoderado(this.data.estudianteId, {
-      apoderadoId: (v.apoderado as Apoderado).id,
+      apoderadoId: (v.apoderado as ApoderadoResponseDto).id,
       parentesco: v.parentesco,
       esContactoPrincipal: v.esContactoPrincipal,
     }).subscribe({

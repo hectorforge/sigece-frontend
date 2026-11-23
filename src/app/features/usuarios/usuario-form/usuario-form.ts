@@ -8,13 +8,14 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 
 import { UsuarioApi } from '../../../core/services/usuario-api';
+import { mensajeDeError } from '../../../core/utils/api-error';
 import { AlertService } from '../../../core/services/alert.service';
 import {
   RolResponseDto,
   UsuarioMantenimientoResponseDto,
   UsuarioRegistroRequestDto,
   UsuarioRequestDto,
-} from '../../../core/models/usuario.models';
+} from '../../../core/models/dtos/usuarios';
 
 @Component({
   selector: 'app-usuario-form',
@@ -65,9 +66,8 @@ export class UsuarioForm implements OnInit {
   }
 
   ngOnInit(): void {
-    // Cargamos el catálogo de roles disponibles
     this.api.listarRoles().subscribe({
-      next: (res) => this.roles.set(res.data),
+      next: (roles) => this.roles.set(roles),
       error: () => this.alert.error('No se pudo cargar el listado de roles institucionales.'),
     });
   }
@@ -86,7 +86,6 @@ export class UsuarioForm implements OnInit {
     const val = this.form.getRawValue();
 
     if (this.datos) {
-      // 1. Flujo de Actualización
       const dtoUpdate: UsuarioRequestDto = {
         nombres: val.nombres.trim(),
         apellidos: val.apellidos.trim(),
@@ -107,16 +106,11 @@ export class UsuarioForm implements OnInit {
         },
         error: (err) => {
           this.guardando.set(false);
-          const errorMsg =
-            err?.error?.message ??
-            err?.error?.mensaje ??
-            err?.message ??
-            'No se pudo actualizar el usuario.';
+          const errorMsg = mensajeDeError(err, 'No se pudo actualizar el usuario.');
           this.alert.error(errorMsg, 'Error al actualizar');
         },
       });
     } else {
-      // 2. Flujo de Registro Nuevo
       const dtoCreate: UsuarioRegistroRequestDto = {
         nombres: val.nombres.trim(),
         apellidos: val.apellidos.trim(),
@@ -139,11 +133,7 @@ export class UsuarioForm implements OnInit {
         },
         error: (err) => {
           this.guardando.set(false);
-          const errorMsg =
-            err?.error?.message ??
-            err?.error?.mensaje ??
-            err?.message ??
-            'No se pudo registrar al nuevo usuario.';
+          const errorMsg = mensajeDeError(err, 'No se pudo registrar al nuevo usuario.');
           this.alert.error(errorMsg, 'Error al registrar');
         },
       });

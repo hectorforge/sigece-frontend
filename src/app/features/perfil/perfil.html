@@ -10,17 +10,15 @@
     
     <div class="identidad">
       <h2>
-        {{ (u.nombres ?? '') + ' ' + (u.apellidos ?? '') || u.username }}
+        {{ u.nombres }} {{ u.apellidos }}
       </h2>
-      <p class="subtitulo">{{ u.correo ?? u.email ?? 'Sin correo registrado' }}</p>
+      <p class="subtitulo">{{ u.correo || 'Sin correo registrado' }}</p>
     </div>
   
     <span class="espacio"></span>
   
-    <!-- Rol corregido (extrae el nombre sin ROLE_) -->
     <span class="badge-rol">{{ obtenerNombreRol(u.rol) }}</span>
   
-    <!-- Estado activo -->
     <span class="badge-estado" [class.inactivo]="u.activo === false">
       {{ u.activo !== false ? 'Activo' : 'Inactivo' }}
     </span>
@@ -28,31 +26,27 @@
   
   <mat-tab-group animationDuration="0ms">
   
-    <!-- Pestaña: Información de la cuenta -->
     <mat-tab label="Información personal">
       <dl class="datos">
         <dt>Nombre de usuario</dt>
         <dd>{{ u.username }}</dd>
   
         <dt>Nombres y Apellidos</dt>
-        <dd>{{ (u.nombres ?? '') + ' ' + (u.apellidos ?? '') }}</dd>
+        <dd>{{ u.nombres }} {{ u.apellidos }}</dd>
   
         <dt>Correo electrónico</dt>
-        <dd>{{ u.correo ?? u.email ?? '—' }}</dd>
+        <dd>{{ u.correo || '—' }}</dd>
   
-        <!-- DNI exacto de tu backend -->
         <dt>Documento / DNI</dt>
-        <dd>{{ u.dni ?? '—' }}</dd>
+        <dd>{{ u.dni }}</dd>
   
-        <!-- Teléfono -->
         <dt>Teléfono</dt>
-        <dd>{{ u.telefono ?? '—' }}</dd>
+        <dd>{{ u.telefono || '—' }}</dd>
   
-        <!-- Rol y descripción -->
         <dt>Rol en el sistema</dt>
         <dd>
           <strong>{{ obtenerNombreRol(u.rol) }}</strong>
-          @if (u.rol?.descripcion) {
+          @if (u.rol.descripcion) {
             <br />
             <small class="texto-secundario">{{ u.rol.descripcion }}</small>
           }
@@ -68,7 +62,6 @@
       </dl>
     </mat-tab>
   
-    <!-- Pestaña: Seguridad y Clave -->
     <mat-tab label="Seguridad">
       <div class="contenedor-formulario">
         <p class="indicaciones">
@@ -77,7 +70,6 @@
   
         <form [formGroup]="formPassword" (ngSubmit)="cambiarPassword()" class="form-seguridad">
           
-          <!-- Contraseña Actual -->
           <mat-form-field appearance="outline">
             <mat-label>Contraseña actual</mat-label>
             <input
@@ -99,7 +91,6 @@
             }
           </mat-form-field>
   
-          <!-- Nueva Contraseña -->
           <mat-form-field appearance="outline">
             <mat-label>Nueva contraseña</mat-label>
             <input
@@ -124,7 +115,6 @@
             }
           </mat-form-field>
   
-        <!-- Confirmar Nueva Contraseña -->
         <mat-form-field appearance="outline">
             <mat-label>Confirmar nueva contraseña</mat-label>
             <input

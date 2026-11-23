@@ -10,30 +10,16 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatCheckboxModule } from '@angular/material/checkbox'; // <-- Importado
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 import { Auth } from '../../../core/auth/auth';
-import { DashboardFiltro, Indicadores } from '../../../core/models/dashboard.models';
-import { FormatoReporte } from '../../../core/models/reporte.models';
-import { NIVELES } from '../../../core/models/enums';
+import { DashboardFiltroRequestDto, DashboardResponseDto } from '../../../core/models/dtos/dashboard';
+import { FormatoReporte } from '../../../core/models/dtos/reportes';
+import { ESTADO_INCIDENTE_COLORES, GRAVEDAD_COLORES, NIVELES } from '../../../core/models/enums';
 import { DashboardApi } from '../../../core/services/dashboard-api';
 import { ReporteApi } from '../../../core/services/reporte-api';
 import { AlertService } from '../../../core/services/alert.service';
-
-const COLOR_GRAVEDAD: Record<string, string> = { 
-  LEVE: '#2e7d32', 
-  MODERADO: '#f9a825', 
-  GRAVE: '#ef6c00', 
-  MUY_GRAVE: '#c62828' 
-};
-
-const COLOR_ESTADO: Record<string, string> = {
-  REGISTRADO: '#546e7a', 
-  EN_INVESTIGACION: '#1565c0', 
-  EN_SEGUIMIENTO: '#6a1b9a',
-  RESUELTO: '#2e7d32', 
-  CERRADO: '#37474f',
-};
+import { mensajeDeError } from '../../../core/utils/api-error';
 
 const MESES: Record<string, string> = {
   '01': 'Ene', '02': 'Feb', '03': 'Mar', '04': 'Abr', '05': 'May', '06': 'Jun',
@@ -61,7 +47,7 @@ interface Fila {
     MatButtonModule,
     MatMenuModule,
     MatTooltipModule,
-    MatCheckboxModule, // <-- Agregado a los imports
+    MatCheckboxModule,
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
@@ -81,11 +67,10 @@ export class Dashboard {
   readonly hoy = new Date().toISOString().slice(0, 10);
   readonly anioActual = new Date().getFullYear();
 
-  // Control para filtro por año completo
   readonly filtrarPorAnio = signal(false);
   readonly anioFiltro = signal(this.anioActual);
 
-  filtro = signal<DashboardFiltro>({ 
+  filtro = signal<DashboardFiltroRequestDto>({ 
     fechaDesde: `${new Date().getFullYear()}-01-01`, 
     fechaHasta: this.hoy, 
     nivel: '', 
@@ -101,24 +86,23 @@ export class Dashboard {
         return this.api.obtener(f).pipe(
           catchError(() => { 
             this.error.set(true); 
-            return of(null as Indicadores | null); 
+            return of(null as DashboardResponseDto | null); 
           })
         ); 
       }),
     ),
-    { initialValue: null as Indicadores | null },
+    { initialValue: null as DashboardResponseDto | null },
   );
 
-  gravedad = computed(() => this.filas(this.datos()?.incidentesPorGravedad, COLOR_GRAVEDAD));
-  estado = computed(() => this.filas(this.datos()?.incidentesPorEstado, COLOR_ESTADO));
+  gravedad = computed(() => this.filas(this.datos()?.incidentesPorGravedad, GRAVEDAD_COLORES));
+  estado = computed(() => this.filas(this.datos()?.incidentesPorEstado, ESTADO_INCIDENTE_COLORES));
   tipo = computed(() => this.filas(this.datos()?.incidentesPorTipo));
   mes = computed(() => this.filasMes(this.datos()?.incidentesPorMes));
 
-  cambiar(parcial: Partial<DashboardFiltro>): void { 
+  cambiar(parcial: Partial<DashboardFiltroRequestDto>): void { 
     this.filtro.update(f => ({ ...f, ...parcial })); 
   }
 
-  // Métodos para el control por año
   toggleFiltroAnio(activado: boolean): void {
     this.filtrarPorAnio.set(activado);
     if (activado) {
@@ -157,7 +141,7 @@ export class Dashboard {
       error: (err) => {
         this.exportando.set(false);
         this.alert.error(
-          err?.error?.message || `No se pudo generar el consolidado de métricas en ${formato}.`,
+          mensajeDeError(err, `No se pudo generar el consolidado de métricas en ${formato}.`),
           'Error al exportar métricas'
         );
       },

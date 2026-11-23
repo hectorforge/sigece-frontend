@@ -11,10 +11,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 
 import { Auth } from '../../../core/auth/auth';
-import { Apoderado, ApoderadoFiltro } from '../../../core/models/apoderado.models';
+import { ApoderadoResponseDto, ApoderadoFiltroRequestDto } from '../../../core/models/dtos/apoderados';
 import { TIPOS_DOCUMENTO } from '../../../core/models/enums';
 import { ApoderadoApi } from '../../../core/services/apoderado-api';
 import { AlertService } from '../../../core/services/alert.service';
+import { mensajeDeError } from '../../../core/utils/api-error';
 import { ApoderadoForm } from '../apoderado-form/apoderado-form';
 
 @Component({
@@ -41,10 +42,9 @@ export class ApoderadoList {
   readonly tipos = TIPOS_DOCUMENTO;
   readonly columnas = ['documento', 'nombre', 'telefono', 'correo', 'acciones'];
 
-  // Control de permisos según roles (UC-06 / UC-07)
   readonly puedeEditar = this.auth.tieneRol(['ROLE_ADMINISTRADOR']);
 
-  filtro = signal<ApoderadoFiltro>({
+  filtro = signal<ApoderadoFiltroRequestDto>({
     termino: '',
     tipoDocumento: '',
     page: 0,
@@ -67,7 +67,7 @@ export class ApoderadoList {
     { initialValue: null }
   );
 
-  cambiar(parcial: Partial<ApoderadoFiltro>): void {
+  cambiar(parcial: Partial<ApoderadoFiltroRequestDto>): void {
     this.filtro.update((f) => ({ ...f, ...parcial, page: 0 }));
   }
 
@@ -75,7 +75,7 @@ export class ApoderadoList {
     this.filtro.update((f) => ({ ...f, page: e.pageIndex, size: e.pageSize }));
   }
 
-  abrirForm(apoderado: Apoderado | null): void {
+  abrirForm(apoderado: ApoderadoResponseDto | null): void {
     this.dialog
       .open(ApoderadoForm, { width: '560px', data: apoderado })
       .afterClosed()
@@ -86,10 +86,9 @@ export class ApoderadoList {
       });
   }
 
-  async eliminar(apoderado: Apoderado): Promise<void> {
+  async eliminar(apoderado: ApoderadoResponseDto): Promise<void> {
     const nombreCompleto = `${apoderado.nombres} ${apoderado.apellidos}`;
 
-    // Confirmación modal con SweetAlert2
     const confirmado = await this.alert.confirmarPeligro(
       `¿Deseas retirar a ${nombreCompleto}?`,
       'El apoderado será eliminado del directorio institucional.',
@@ -107,11 +106,7 @@ export class ApoderadoList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        const errorMsg =
-          err?.error?.message ??
-          err?.error?.mensaje ??
-          err?.message ??
-          'No se pudo eliminar al apoderado.';
+        const errorMsg = mensajeDeError(err, 'No se pudo eliminar al apoderado.');
 
         this.alert.error(errorMsg, 'Error al eliminar');
       },

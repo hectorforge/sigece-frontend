@@ -7,32 +7,32 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatMenuModule } from '@angular/material/menu'; 
-import { debounceTime, switchMap, tap } from 'rxjs';
+import { debounceTime, switchMap } from 'rxjs';
 
-import { 
-  GRAVEDADES, 
-  GRAVEDAD_LABELS, 
-  ESTADOS_INCIDENTE, 
-  ESTADO_INCIDENTE_LABELS 
+import {
+  ESTADOS_INCIDENTE,
+  ESTADO_INCIDENTE_LABELS,
+  GRAVEDADES,
+  GRAVEDAD_LABELS,
 } from '../../../core/models/enums';
-
-import { IncidenteFiltro } from '../../../core/models/incidente.models';
-import { FormatoReporte } from '../../../core/models/reporte.models';
+import { IncidenteFiltroRequestDto } from '../../../core/models/dtos/incidentes';
+import { FormatoReporte } from '../../../core/models/dtos/reportes';
 import { IncidenteApi } from '../../../core/services/incidente-api';
 import { ReporteApi } from '../../../core/services/reporte-api';
 import { AlertService } from '../../../core/services/alert.service';
+import { mensajeDeError } from '../../../core/utils/api-error';
 import { EstadoChip } from '../../../shared/estado-chip/estado-chip';
 import { GravedadChip } from '../../../shared/gravedad-chip/gravedad-chip';
 import { Auth } from '../../../core/auth/auth';
 
+/** Bandeja de incidencias con filtros, paginación y exportación del Libro Oficial. */
 @Component({
   selector: 'app-incidencia-list',
-  standalone: true,
   imports: [
     DatePipe,
     RouterLink,
@@ -53,99 +53,91 @@ import { Auth } from '../../../core/auth/auth';
   styleUrl: './incidencia-list.css',
 })
 export class IncidenciaList {
-  private api = inject(IncidenteApi);
-  private reporteApi = inject(ReporteApi);
-  private alert = inject(AlertService);
-  private router = inject(Router);
-  private auth = inject(Auth);
+  private readonly api = inject(IncidenteApi);
+  private readonly reporteApi = inject(ReporteApi);
+  private readonly alert = inject(AlertService);
+  private readonly router = inject(Router);
+  private readonly auth = inject(Auth);
 
   readonly gravedades = GRAVEDADES;
   readonly gravedadLabels = GRAVEDAD_LABELS;
-
   readonly estados = ESTADOS_INCIDENTE;
   readonly estadoLabels = ESTADO_INCIDENTE_LABELS;
 
-  readonly columnas = ['codigo', 'fecha', 'estudiantes', 'tipo', 'gravedad', 'estado', 'responsable', 'alertas', 'acciones'];
-  
+  readonly columnas = ['codigo', 'fecha', 'estudiantes', 'tipo', 'gravedad', 'estado', 'responsable', 'acciones'];
+
   readonly puedeEditar = this.auth.tieneRol(['ROLE_TUTOR', 'ROLE_PSICOLOGO']);
   readonly esAdmin = this.auth.tieneRol(['ROLE_ADMINISTRADOR']);
   readonly exportandoLibro = signal(false);
 
-  // Control de filtro por año
-  readonly filtrarPorAnio = signal<boolean>(true);
-  readonly anioFiltro = signal<number>(2026);
+  readonly anioActual = new Date().getFullYear();
+  readonly filtrarPorAnio = signal(true);
+  readonly anioFiltro = signal(this.anioActual);
 
-  filtro = signal<IncidenteFiltro>({ 
-    texto: '', 
-    gravedad: '', 
-    estado: '', 
-    fechaDesde: '2026-01-01',
-    fechaHasta: '2026-12-31',
-    pagina: 0, 
-    tamano: 10 
+  readonly filtro = signal<IncidenteFiltroRequestDto>({
+    termino: '',
+    gravedad: '',
+    estado: '',
+    fechaDesde: `${this.anioActual}-01-01`,
+    fechaHasta: `${this.anioActual}-12-31`,
+    page: 0,
+    size: 10,
   });
-  
-  resultado = toSignal(
+
+  readonly resultado = toSignal(
     toObservable(this.filtro).pipe(
       debounceTime(300),
-      switchMap(f => this.api.listar(f)),
-      tap(r => console.log('Resultado del listado:', r)),
+      switchMap((f) => this.api.buscar(f)),
     ),
     { initialValue: null },
   );
 
-  cambiar(parcial: Partial<IncidenteFiltro>) {
-    this.filtro.update(f => ({ ...f, ...parcial, pagina: 0 }));
+  cambiar(parcial: Partial<IncidenteFiltroRequestDto>): void {
+    this.filtro.update((f) => ({ ...f, ...parcial, page: 0 }));
   }
 
-  toggleFiltroAnio(activo: boolean) {
+  toggleFiltroAnio(activo: boolean): void {
     this.filtrarPorAnio.set(activo);
     if (activo) {
-      const anio = this.anioFiltro();
-      this.cambiar({ fechaDesde: `${anio}-01-01`, fechaHasta: `${anio}-12-31` });
+      this.aplicarAnio(this.anioFiltro());
     } else {
       this.cambiar({ fechaDesde: '', fechaHasta: '' });
     }
   }
 
-  cambiarAnio(valor: any) {
+  cambiarAnio(valor: string): void {
     const anio = parseInt(valor, 10);
     if (!isNaN(anio) && anio >= 2000 && anio <= 2100) {
       this.anioFiltro.set(anio);
-      if (this.filtrarPorAnio()) {
-        this.cambiar({ fechaDesde: `${anio}-01-01`, fechaHasta: `${anio}-12-31` });
-      }
+      if (this.filtrarPorAnio()) this.aplicarAnio(anio);
     }
   }
 
-  paginar(e: PageEvent) {
-    this.filtro.update(f => ({ ...f, pagina: e.pageIndex, tamano: e.pageSize }));
+  private aplicarAnio(anio: number): void {
+    this.cambiar({ fechaDesde: `${anio}-01-01`, fechaHasta: `${anio}-12-31` });
   }
 
-  abrir(id: string) { 
-    this.router.navigate(['/incidencias', id]); 
+  paginar(e: PageEvent): void {
+    this.filtro.update((f) => ({ ...f, page: e.pageIndex, size: e.pageSize }));
   }
 
-  exportarLibro(formato: FormatoReporte = 'PDF') {
+  abrir(id: string): void {
+    this.router.navigate(['/incidencias', id]);
+  }
+
+  exportarLibro(formato: FormatoReporte = 'PDF'): void {
     if (!this.esAdmin || this.exportandoLibro()) return;
 
     this.exportandoLibro.set(true);
-
     this.reporteApi.exportarLibroIncidencias(formato, false).subscribe({
       next: () => {
         this.exportandoLibro.set(false);
-        this.alert.exito(
-          'Libro descargado',
-          `El Libro Oficial de Incidencias en ${formato} se generó correctamente.`
-        );
+        this.alert.exito('Libro descargado', `El Libro Oficial de Incidencias en ${formato} se generó correctamente.`);
       },
       error: (err) => {
         this.exportandoLibro.set(false);
-        this.alert.error(
-          err?.error?.message || `No se pudo generar el Libro de Incidencias en ${formato}.`,
-          'Error al exportar'
-        );
-      }
+        this.alert.error(mensajeDeError(err, `No se pudo generar el Libro de Incidencias en ${formato}.`), 'Error al exportar');
+      },
     });
   }
 }

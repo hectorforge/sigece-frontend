@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, combineLatest, map, of, switchMap } from 'rxjs';
+import { catchError, combineLatest, of, switchMap } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -18,8 +18,9 @@ import {
   RolResponseDto,
   UsuarioFiltroRequestDto,
   UsuarioMantenimientoResponseDto,
-} from '../../../core/models/usuario.models';
+} from '../../../core/models/dtos/usuarios';
 import { UsuarioForm } from '../usuario-form/usuario-form';
+import { mensajeDeError } from '../../../core/utils/api-error';
 
 @Component({
   selector: 'app-usuario-list',
@@ -46,13 +47,9 @@ export class UsuarioList {
   readonly columnas = ['usuario', 'dni', 'rol', 'contacto', 'estado', 'acciones'];
   readonly puedeEditar = this.auth.tieneRol(['ROLE_ADMINISTRADOR']);
 
-  // Catálogo de roles para el filtro superior
   readonly roles = toSignal(
-    this.api.listarRoles().pipe(
-      map((res) => res.data),
-      catchError(() => of([] as RolResponseDto[]))
-    ),
-    { initialValue: [] }
+    this.api.listarRoles().pipe(catchError(() => of([] as RolResponseDto[]))),
+    { initialValue: [] as RolResponseDto[] },
   );
 
   filtro = signal<UsuarioFiltroRequestDto>({
@@ -65,18 +62,13 @@ export class UsuarioList {
 
   private readonly recarga = signal(0);
 
-  // Pipeline reactivo de búsqueda y paginación
-  resultado = toSignal(
+  readonly resultado = toSignal(
     combineLatest([toObservable(this.filtro), toObservable(this.recarga)]).pipe(
       switchMap(([f]) =>
         this.api.buscar(f).pipe(
-          map((res) => ({
-            content: res.data ?? [],
-            totalElements: res.meta?.totalElements ?? res.data?.length ?? 0,
-          })),
           catchError(() => {
             this.alert.error('No se pudo cargar la lista de usuarios institucionales.');
-            return of({ content: [], totalElements: 0 });
+            return of({ content: [] as UsuarioMantenimientoResponseDto[], totalElements: 0 });
           })
         )
       )
@@ -102,7 +94,6 @@ export class UsuarioList {
   async restablecerPassword(usuario: UsuarioMantenimientoResponseDto): Promise<void> {
     const nombreCompleto = `${usuario.nombres} ${usuario.apellidos}`;
 
-    // Confirmación modal con AlertService
     const confirmado = await this.alert.confirmar(
       '¿Restablecer contraseña?',
       `La contraseña de ${nombreCompleto} volverá al formato por defecto: Minedu@${usuario.dni}`,
@@ -119,11 +110,7 @@ export class UsuarioList {
         );
       },
       error: (err) => {
-        const mensaje =
-          err?.error?.message ??
-          err?.error?.mensaje ??
-          err?.message ??
-          'Ocurrió un error al restablecer la contraseña.';
+        const mensaje = mensajeDeError(err, 'Ocurrió un error al restablecer la contraseña.');
         this.alert.error(mensaje, 'Error');
       },
     });
@@ -133,7 +120,6 @@ export class UsuarioList {
     const nombreCompleto = `${usuario.nombres} ${usuario.apellidos}`;
     const accion = usuario.activo ? 'desactivar' : 'reactivar';
 
-    // Si está activo, advertir que perderá el acceso de inmediato
     const confirmado = usuario.activo
       ? await this.alert.confirmarPeligro(
           `¿Desactivar a ${nombreCompleto}?`,
@@ -161,11 +147,7 @@ export class UsuarioList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        const mensaje =
-          err?.error?.message ??
-          err?.error?.mensaje ??
-          err?.message ??
-          `No se pudo ${accion} al usuario.`;
+        const mensaje = mensajeDeError(err, `No se pudo ${accion} al usuario.`);
         this.alert.error(mensaje, 'Error al cambiar estado');
       },
     });

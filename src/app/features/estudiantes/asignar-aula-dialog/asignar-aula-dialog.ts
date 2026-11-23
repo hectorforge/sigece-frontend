@@ -6,11 +6,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 
-import { Estudiante, EstudianteRequest } from '../../../core/models/estudiante.models';
-import { AulaResponseDto } from '../../../core/models/aula.models';
+import { EstudianteResponseDto, EstudianteRequestDto } from '../../../core/models/dtos/estudiantes';
+import { AulaResponseDto } from '../../../core/models/dtos/aulas';
 import { EstudianteApi } from '../../../core/services/estudiante-api';
 import { AulaApi } from '../../../core/services/aula-api';
 import { AlertService } from '../../../core/services/alert.service';
+import { mensajeDeError } from '../../../core/utils/api-error';
 
 @Component({
   selector: 'app-asignar-aula-dialog',
@@ -24,16 +25,7 @@ import { AlertService } from '../../../core/services/alert.service';
     MatIconModule,
   ],
   templateUrl: './asignar-aula-dialog.html',
-  styles: [`
-    .info-actual {
-      margin-bottom: 16px;
-      padding: 10px 14px;
-      background: #f1f5f9;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    .full { width: 100%; margin-top: 8px; }
-  `],
+  styleUrl: './asignar-aula-dialog.css',
 })
 export class AsignarAulaDialog implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -42,7 +34,7 @@ export class AsignarAulaDialog implements OnInit {
   private readonly alert = inject(AlertService);
   private readonly ref = inject(MatDialogRef<AsignarAulaDialog>);
 
-  readonly estudiante = inject<Estudiante>(MAT_DIALOG_DATA);
+  readonly estudiante = inject<EstudianteResponseDto>(MAT_DIALOG_DATA);
   readonly aulas = signal<AulaResponseDto[]>([]);
   readonly guardando = signal(false);
 
@@ -51,7 +43,6 @@ export class AsignarAulaDialog implements OnInit {
   });
 
   ngOnInit(): void {
-    // Carga de opciones de aulas activas
     this.aulaApi.listarOpcionesActivas().subscribe({
       next: (res) => this.aulas.set(res ?? []),
       error: () => this.alert.error('No se pudo cargar la lista de aulas activas.'),
@@ -64,7 +55,7 @@ export class AsignarAulaDialog implements OnInit {
     this.guardando.set(true);
     const nuevoAulaId = this.form.getRawValue().aulaId;
 
-    const dto: EstudianteRequest = {
+    const dto: EstudianteRequestDto = {
       codigoSiagie: this.estudiante.codigoSiagie,
       nombres: this.estudiante.nombres,
       apellidos: this.estudiante.apellidos,
@@ -80,7 +71,7 @@ export class AsignarAulaDialog implements OnInit {
       },
       error: (err) => {
         this.guardando.set(false);
-        this.alert.error(err?.error?.message ?? 'No se pudo reasignar el aula.');
+        this.alert.error(mensajeDeError(err, 'No se pudo reasignar el aula.'));
       },
     });
   }

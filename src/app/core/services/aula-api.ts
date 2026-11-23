@@ -1,109 +1,84 @@
-import { Injectable, inject } from '@angular/core';
+// ============================================================================
+// SIGECE - Servicio API de Aulas
+// Coincide con pe.gob.minedu.sigece.web.contracts.IAulaContractApi
+// Base: /api/v1/aulas
+// ============================================================================
+
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse, PaginationMeta } from '../models/api.models';
+import { ApiResponse, PagedResult } from '../models/dtos/common';
 import {
-  AsignarTutorRequest,
-  AulaFiltro,
-  AulaRequest,
-  AulaResponse,
-} from '../models/aula.models';
-
-export interface PagedAulaResult {
-  content: AulaResponse[];
-  meta?: PaginationMeta;
-  totalElements: number;
-}
+  AulaFiltroRequestDto,
+  AulaRequestDto,
+  AulaResponseDto,
+  AsignarTutorRequestDto,
+} from '../models/dtos/aulas';
 
 @Injectable({ providedIn: 'root' })
 export class AulaApi {
   private readonly http = inject(HttpClient);
-  // Recurso RESTful oficial mapeado a @RequestMapping("/api/v1/aulas")
   private readonly base = `${environment.apiUrl}/aulas`;
 
-  /**
-   * POST /api/v1/aulas
-   * Registra una nueva aula física (Rol: ADMINISTRADOR).
-   */
-  registrarAula(dto: AulaRequest): Observable<AulaResponse> {
+  /** POST /api/v1/aulas - Registrar nueva aula */
+  registrarAula(dto: AulaRequestDto): Observable<AulaResponseDto> {
     return this.http
-      .post<ApiResponse<AulaResponse>>(this.base, dto)
-      .pipe(map((r) => r.data));
+      .post<ApiResponse<AulaResponseDto>>(this.base, dto)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * PUT /api/v1/aulas/{aulaId}/tutor
-   * Asigna o cambia el docente tutor a un aula existente (Rol: ADMINISTRADOR).
-   */
-  asignarTutor(aulaId: number, dto: AsignarTutorRequest): Observable<AulaResponse> {
+  /** PUT /api/v1/aulas/{id}/tutor - Asignar o cambiar tutor */
+  asignarTutor(aulaId: number, dto: AsignarTutorRequestDto): Observable<AulaResponseDto> {
     return this.http
-      .put<ApiResponse<AulaResponse>>(`${this.base}/${aulaId}/tutor`, dto)
-      .pipe(map((r) => r.data));
+      .put<ApiResponse<AulaResponseDto>>(`${this.base}/${aulaId}/tutor`, dto)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * DELETE /api/v1/aulas/{aulaId}/tutor
-   * Desasigna el tutor del aula dejándola vacante (Rol: ADMINISTRADOR).
-   */
-  desasignarTutor(aulaId: number): Observable<AulaResponse> {
+  /** DELETE /api/v1/aulas/{id}/tutor - Desasignar tutor */
+  desasignarTutor(aulaId: number): Observable<AulaResponseDto> {
     return this.http
-      .delete<ApiResponse<AulaResponse>>(`${this.base}/${aulaId}/tutor`)
-      .pipe(map((r) => r.data));
+      .delete<ApiResponse<AulaResponseDto>>(`${this.base}/${aulaId}/tutor`)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * GET /api/v1/aulas/{aulaId}
-   * Obtiene la información detallada de un aula por su identificador único.
-   */
-  obtenerPorId(aulaId: number): Observable<AulaResponse> {
+  /** GET /api/v1/aulas/{id} - Obtener aula por ID */
+  obtenerPorId(aulaId: number): Observable<AulaResponseDto> {
     return this.http
-      .get<ApiResponse<AulaResponse>>(`${this.base}/${aulaId}`)
-      .pipe(map((r) => r.data));
+      .get<ApiResponse<AulaResponseDto>>(`${this.base}/${aulaId}`)
+      .pipe(map((r) => r.data!));
   }
 
-  /**
-   * GET /api/v1/aulas
-   * Búsqueda paginada con filtros múltiples (nivel, grado, sección, año, con/sin tutor, etc.).
-   */
-  buscarAulas(filtro?: Partial<AulaFiltro>): Observable<PagedAulaResult> {
+  /** GET /api/v1/aulas - Buscar aulas con filtros y paginación */
+  buscarAulas(filtro?: Partial<AulaFiltroRequestDto>): Observable<PagedResult<AulaResponseDto>> {
     let params = new HttpParams();
-
     if (filtro) {
-      if (filtro.termino?.trim()) {
-        params = params.set('termino', filtro.termino.trim());
-      }
-      if (filtro.nivel) {
-        params = params.set('nivel', filtro.nivel);
-      }
-      if (filtro.grado?.trim()) {
-        params = params.set('grado', filtro.grado.trim());
-      }
-      if (filtro.seccion?.trim()) {
-        params = params.set('seccion', filtro.seccion.trim().toUpperCase());
-      }
+      if (filtro.termino?.trim()) params = params.set('termino', filtro.termino.trim());
+      if (filtro.nivel) params = params.set('nivel', filtro.nivel);
+      if (filtro.grado?.trim()) params = params.set('grado', filtro.grado.trim());
+      if (filtro.seccion?.trim()) params = params.set('seccion', filtro.seccion.trim().toUpperCase());
       if (filtro.anioEscolar !== undefined && filtro.anioEscolar !== null) {
-        params = params.set('anioEscolar', filtro.anioEscolar.toString());
+        params = params.set('anioEscolar', String(filtro.anioEscolar));
       }
       if (filtro.tutorId !== undefined && filtro.tutorId !== null) {
-        params = params.set('tutorId', filtro.tutorId.toString());
+        params = params.set('tutorId', String(filtro.tutorId));
       }
       if (filtro.soloSinTutor !== undefined && filtro.soloSinTutor !== null) {
-        params = params.set('soloSinTutor', filtro.soloSinTutor.toString());
+        params = params.set('soloSinTutor', String(filtro.soloSinTutor));
       }
-      if (filtro.activo !== undefined && filtro.activo !== '') {
-        params = params.set('activo', filtro.activo.toString());
+      if (filtro.activo !== undefined && filtro.activo !== null) {
+        params = params.set('activo', String(filtro.activo));
       }
       if (filtro.page !== undefined && filtro.page !== null) {
-        params = params.set('page', filtro.page.toString());
+        params = params.set('page', String(filtro.page));
       }
       if (filtro.size !== undefined && filtro.size !== null) {
-        params = params.set('size', filtro.size.toString());
+        params = params.set('size', String(filtro.size));
       }
     }
 
     return this.http
-      .get<ApiResponse<AulaResponse[]>>(this.base, { params })
+      .get<ApiResponse<AulaResponseDto[]>>(this.base, { params })
       .pipe(
         map((r) => ({
           content: r.data ?? [],
@@ -113,26 +88,23 @@ export class AulaApi {
       );
   }
 
-  /**
-   * GET /api/v1/aulas/tutor/{tutorId}
-   * Lista paginada de las aulas a cargo de un docente tutor específico.
-   */
+  /** GET /api/v1/aulas/tutor/{tutorId} - Aulas a cargo de un tutor */
   listarPorTutor(
     tutorId: number,
     anioEscolar?: number,
     page: number = 0,
     size: number = 10
-  ): Observable<PagedAulaResult> {
+  ): Observable<PagedResult<AulaResponseDto>> {
     let params = new HttpParams()
-      .set('page', page.toString())
-      .set('size', size.toString());
+      .set('page', String(page))
+      .set('size', String(size));
 
     if (anioEscolar !== undefined && anioEscolar !== null) {
-      params = params.set('anioEscolar', anioEscolar.toString());
+      params = params.set('anioEscolar', String(anioEscolar));
     }
 
     return this.http
-      .get<ApiResponse<AulaResponse[]>>(`${this.base}/tutor/${tutorId}`, { params })
+      .get<ApiResponse<AulaResponseDto[]>>(`${this.base}/tutor/${tutorId}`, { params })
       .pipe(
         map((r) => ({
           content: r.data ?? [],
@@ -142,35 +114,26 @@ export class AulaApi {
       );
   }
 
-  /**
-   * GET /api/v1/aulas/opciones?anioEscolar={anioEscolar}
-   * Listado liviano sin paginación para selectores/comboboxes (ej. formulario de estudiantes).
-   */
-  listarOpcionesActivas(anioEscolar?: number): Observable<AulaResponse[]> {
+  /** GET /api/v1/aulas/opciones - Listar aulas activas para selectores */
+  listarOpcionesActivas(anioEscolar?: number): Observable<AulaResponseDto[]> {
     let params = new HttpParams();
     if (anioEscolar !== undefined && anioEscolar !== null) {
-      params = params.set('anioEscolar', anioEscolar.toString());
+      params = params.set('anioEscolar', String(anioEscolar));
     }
 
     return this.http
-      .get<ApiResponse<AulaResponse[]>>(`${this.base}/opciones`, { params })
+      .get<ApiResponse<AulaResponseDto[]>>(`${this.base}/opciones`, { params })
       .pipe(map((r) => r.data ?? []));
   }
 
-  /**
-   * PATCH /api/v1/aulas/{aulaId}/desactivar
-   * Da de baja lógica a un aula (Rol: ADMINISTRADOR).
-   */
+  /** PATCH /api/v1/aulas/{id}/desactivar - Desactivar aula */
   desactivar(aulaId: number): Observable<void> {
     return this.http
       .patch<ApiResponse<void>>(`${this.base}/${aulaId}/desactivar`, {})
       .pipe(map(() => void 0));
   }
 
-  /**
-   * PATCH /api/v1/aulas/{aulaId}/reactivar
-   * Reactiva un aula previamente dada de baja (Rol: ADMINISTRADOR).
-   */
+  /** PATCH /api/v1/aulas/{id}/reactivar - Reactivar aula */
   reactivar(aulaId: number): Observable<void> {
     return this.http
       .patch<ApiResponse<void>>(`${this.base}/${aulaId}/reactivar`, {})

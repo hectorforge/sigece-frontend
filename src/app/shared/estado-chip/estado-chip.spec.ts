@@ -6,13 +6,12 @@ describe('EstadoChip', () => {
   let fixture: ComponentFixture<EstadoChip>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [EstadoChip],
-    }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [EstadoChip] }).compileComponents();
 
     fixture = TestBed.createComponent(EstadoChip);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.componentRef.setInput('valor', 'REGISTRADO');
+    fixture.detectChanges();
   });
 
   it('should create', () => {

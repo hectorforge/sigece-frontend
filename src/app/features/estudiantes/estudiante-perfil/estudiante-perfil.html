@@ -14,7 +14,6 @@
   </span>
 </header>
 
-<!-- Tarjeta: Datos del Estudiante -->
 <mat-card class="card">
   <mat-card-header>
     <mat-card-title>Información Escolar</mat-card-title>
@@ -33,7 +32,6 @@
   </mat-card-content>
 </mat-card>
 
-<!-- Tarjeta: Directorio de Apoderados -->
 <mat-card class="card">
   <mat-card-header class="cab">
     <div class="titulos-seccion">
@@ -51,7 +49,6 @@
   <mat-card-content>
     <div class="tabla">
       <table mat-table [dataSource]="p.apoderados">
-        <!-- Nombre del Apoderado -->
         <ng-container matColumnDef="nombre">
           <th mat-header-cell *matHeaderCellDef>Apoderado</th>
           <td mat-cell *matCellDef="let v">
@@ -59,13 +56,11 @@
           </td>
         </ng-container>
 
-        <!-- Documento -->
         <ng-container matColumnDef="documento">
           <th mat-header-cell *matHeaderCellDef>Documento</th>
           <td mat-cell *matCellDef="let v">{{ v.numeroDocumento }}</td>
         </ng-container>
 
-        <!-- Parentesco -->
         <ng-container matColumnDef="parentesco">
           <th mat-header-cell *matHeaderCellDef>Parentesco</th>
           <td mat-cell *matCellDef="let v">
@@ -73,7 +68,6 @@
           </td>
         </ng-container>
 
-        <!-- Contacto -->
         <ng-container matColumnDef="contacto">
           <th mat-header-cell *matHeaderCellDef>Contacto</th>
           <td mat-cell *matCellDef="let v">
@@ -84,7 +78,6 @@
           </td>
         </ng-container>
 
-        <!-- Indicador Principal -->
         <ng-container matColumnDef="principal">
           <th mat-header-cell *matHeaderCellDef class="col-centro">Principal</th>
           <td mat-cell *matCellDef="let v" class="col-centro">
@@ -98,7 +91,6 @@
           </td>
         </ng-container>
 
-        <!-- Acciones -->
         <ng-container matColumnDef="acciones">
           <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
           <td mat-cell *matCellDef="let v" class="col-acciones">
