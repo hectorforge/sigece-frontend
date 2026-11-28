@@ -1,0 +1,8 @@
+{
+  "navigationFallback": {
+    "rewrite": "/index.html"
+  },
+  "paths": {
+    "/(.*)": "/index.html"
+  }
+}
