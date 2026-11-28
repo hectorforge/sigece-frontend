@@ -26,10 +26,13 @@
         <mat-label>Año Escolar</mat-label>
         <input matInput type="number" formControlName="anioEscolar" min="2000" max="2100" />
         @if (form.controls.anioEscolar.hasError('required')) {
-          <mat-error>El año es obligatorio</mat-error>
+          <mat-error>El año escolar es obligatorio</mat-error>
         }
-        @if (form.controls.anioEscolar.hasError('min') || form.controls.anioEscolar.hasError('max')) {
-          <mat-error>Año entre 2000 y 2100</mat-error>
+        @if (form.controls.anioEscolar.hasError('min')) {
+          <mat-error>El año escolar debe ser mayor o igual a 2000</mat-error>
+        }
+        @if (form.controls.anioEscolar.hasError('max')) {
+          <mat-error>El año escolar debe ser menor o igual a 2100</mat-error>
         }
       </mat-form-field>
     </div>
@@ -41,6 +44,9 @@
         @if (form.controls.grado.hasError('required')) {
           <mat-error>El grado es obligatorio</mat-error>
         }
+        @if (form.controls.grado.hasError('maxlength')) {
+          <mat-error>El grado no debe superar los 20 caracteres</mat-error>
+        }
         @if (errorBackend('grado')) {
           <mat-error>{{ errorBackend('grado') }}</mat-error>
         }
@@ -51,6 +57,9 @@
         <input matInput formControlName="seccion" placeholder="Ej. A, B, U" maxlength="10" />
         @if (form.controls.seccion.hasError('required')) {
           <mat-error>La sección es obligatoria</mat-error>
+        }
+        @if (form.controls.seccion.hasError('maxlength')) {
+          <mat-error>La sección no debe superar los 10 caracteres</mat-error>
         }
         @if (errorBackend('seccion')) {
           <mat-error>{{ errorBackend('seccion') }}</mat-error>

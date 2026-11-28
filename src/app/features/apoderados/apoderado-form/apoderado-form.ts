@@ -11,6 +11,7 @@ import { TIPOS_DOCUMENTO, TipoDocumento } from '../../../core/models/enums';
 import { ApoderadoApi } from '../../../core/services/apoderado-api';
 import { AlertService } from '../../../core/services/alert.service';
 import { mensajeDeError } from '../../../core/utils/api-error';
+import { VALIDATION_MESSAGES } from '../../../core/utils/validation-messages';
 import { ApiResponse } from '../../../core/models/dtos/common';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -30,6 +31,9 @@ export class ApoderadoForm {
   readonly tipos = TIPOS_DOCUMENTO;
   guardando = signal(false);
   backendError = signal<string | null>(null);
+
+  /* Mensajes exactos del Backend, usados en los mat-error del template. */
+  readonly msg = VALIDATION_MESSAGES.apoderado;
 
   form = this.fb.nonNullable.group({
     nombres: [this.datos?.nombres ?? '', [Validators.required, Validators.maxLength(100)]],

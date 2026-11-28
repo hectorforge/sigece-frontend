@@ -100,7 +100,7 @@ export class DerivacionList implements OnInit {
         },
         error: (err) => {
           this.cargando.set(false);
-          this.alert.error(mensajeDeError(err, 'No se pudieron obtener los casos pendientes.'), 'Error al cargar');
+          this.alert.errorApi(err, 'Error al cargar', 'No se pudieron obtener los casos pendientes.');
         },
       });
     } else {
@@ -111,7 +111,7 @@ export class DerivacionList implements OnInit {
         },
         error: (err) => {
           this.cargando.set(false);
-          this.alert.error(mensajeDeError(err, 'No se pudieron obtener los casos derivados.'), 'Error al cargar');
+          this.alert.errorApi(err, 'Error al cargar', 'No se pudieron obtener los casos derivados.');
         },
       });
     }
@@ -196,7 +196,7 @@ export class DerivacionList implements OnInit {
       },
       error: (err) => {
         this.evaluandoId.set(null);
-        this.alert.error(mensajeDeError(err, 'No se pudo obtener la evaluación técnica del caso.'), 'Error de consulta');
+        this.alert.errorApi(err, 'Error de consulta', 'No se pudo obtener la evaluación técnica del caso.');
       },
     });
   }
@@ -220,7 +220,7 @@ export class DerivacionList implements OnInit {
       },
       error: (err) => {
         this.exportandoDerivaciones.set(false);
-        this.alert.error(mensajeDeError(err, 'No se pudo generar el reporte de derivaciones.'), 'Error de exportación');
+        this.alert.errorApi(err, 'Error de exportación', 'No se pudo generar el reporte de derivaciones.');
       },
     });
   }
@@ -275,7 +275,7 @@ export class DerivacionList implements OnInit {
       },
       error: (err) => {
         this.guardando.set(false);
-        this.alert.error(mensajeDeError(err, 'Ocurrió un error al procesar la derivación.'), 'Error al registrar derivación');
+        this.alert.errorApi(err, 'Error al registrar derivación', 'Ocurrió un error al procesar la derivación.');
       },
     });
   }

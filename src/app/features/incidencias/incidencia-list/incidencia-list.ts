@@ -136,7 +136,7 @@ export class IncidenciaList {
       },
       error: (err) => {
         this.exportandoLibro.set(false);
-        this.alert.error(mensajeDeError(err, `No se pudo generar el Libro de Incidencias en ${formato}.`), 'Error al exportar');
+        this.alert.errorApi(err, 'Error al exportar', `No se pudo generar el Libro de Incidencias en ${formato}.`);
       },
     });
   }

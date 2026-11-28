@@ -115,7 +115,7 @@ export class AsignarTutorAula {
       },
       error: (err) => {
         this.guardando.set(false);
-        this.alert.error(mensajeDeError(err, 'No se pudo asignar el tutor.'));
+        this.alert.errorApi(err, undefined, 'No se pudo asignar el tutor.');
       },
     });
   }

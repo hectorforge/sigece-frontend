@@ -37,3 +37,32 @@ app-root {
 .swal2-container {
   z-index: 2000 !important;
 }
+
+/* Contenedor de Swal promovido al top-layer (popover): neutraliza los
+   estilos que el navegador aplica a los elementos popover. */
+.swal2-container[popover] {
+  width: 100%;
+  margin: 0;
+  border: 0;
+}
+
+.swal2-container[popover]:not(.swal2-backdrop-show) {
+  background: transparent;
+}
+
+/* Error de la API: mensaje exacto + sugerencia + código */
+.swal-mensaje {
+  margin: 0 0 var(--sigece-space-sm);
+}
+
+.swal-sugerencia {
+  margin: 0 0 var(--sigece-space-md);
+  font-size: var(--sigece-font-size-sm);
+  color: var(--sigece-color-text-secondary);
+}
+
+.swal-codigo {
+  margin: 0;
+  font-size: var(--sigece-font-size-xs);
+  color: var(--sigece-color-text-muted);
+}

@@ -26,6 +26,7 @@ import {
 import { IncidenteApi } from '../../../core/services/incidente-api';
 import { TipoIncidenciaApi } from '../../../core/services/tipo-incidencia-api';
 import { TipoIncidenciaResponseDto } from '../../../core/models/dtos/tipos-incidencia';
+import { VALIDATION_MESSAGES } from '../../../core/utils/validation-messages';
 
 /** Fecha y hora local en formato estándar para <input type="datetime-local"> */
 const ahoraLocal = (): string => {
@@ -117,6 +118,9 @@ export class IncidenciaForm {
     ],
     notificarApoderado: [false],
   });
+
+  /* Mensajes exactos del Backend, usados en los mat-error del template. */
+  readonly msg = VALIDATION_MESSAGES.incidente;
 
   alElegirTipo(id: number): void {
     const base = this.tipos().find((t) => t.id === id)?.gravedadBase;

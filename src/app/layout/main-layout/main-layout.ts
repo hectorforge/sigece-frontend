@@ -27,7 +27,7 @@ export const MENU_ITEMS: MenuItem[] = [
   // --- Convivencia Escolar ---
   { label: 'Incidencias', icon: 'folder_open', ruta: '/incidencias', roles: TODOS_LOS_ROLES, seccion: 'Convivencia' },
   { label: 'Nueva incidencia', icon: 'add_circle', ruta: '/incidencias/nueva', roles: ROL_TUTOR, seccion: 'Convivencia' },
-  { label: 'Notificaciones', icon: 'notifications', ruta: '/notificaciones', roles: ADMIN_Y_TUTOR, seccion: 'Convivencia' },
+  { label: 'Notificaciones', icon: 'notifications', ruta: '/notificaciones', roles: TODOS_LOS_ROLES, seccion: 'Convivencia' },
 
   // --- Padrón Escolar ---
   { label: 'Estudiantes', icon: 'school', ruta: '/estudiantes', roles: ADMIN_Y_TUTOR, seccion: 'Padrón Escolar' },

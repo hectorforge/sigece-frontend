@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Auth } from '../../../core/auth/auth';
+import { VALIDATION_MESSAGES } from '../../../core/utils/validation-messages';
 
 @Component({
   selector: 'app-login',
@@ -23,6 +24,10 @@ export class Login {
     username: ['', Validators.required],
     password: ['', Validators.required],
   });
+
+  /* Mensajes exactos del Backend, usados en los mat-error del template. */
+  readonly msg = VALIDATION_MESSAGES.auth;
+
   ver = signal(false);
   cargando = signal(false);
   error = signal('');

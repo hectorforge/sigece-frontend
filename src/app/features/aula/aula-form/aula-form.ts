@@ -12,6 +12,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, filter, map, of, switchMap } from 'rxjs';
 import { AlertService } from '../../../core/services/alert.service';
 import { mensajeDeError } from '../../../core/utils/api-error';
+import { VALIDATION_MESSAGES } from '../../../core/utils/validation-messages';
 import { ApiResponse } from '../../../core/models/dtos/common';
 import { AulaApi } from '../../../core/services/aula-api';
 import { UsuarioApi } from '../../../core/services/usuario-api';
@@ -52,6 +53,9 @@ export class AulaForm {
 
   readonly niveles = NIVELES;
   readonly anioActual = new Date().getFullYear();
+
+  /* Mensajes exactos del Backend, usados en los mat-error del template. */
+  readonly msg = VALIDATION_MESSAGES.aula;
 
   guardando = signal(false);
   backendError = signal<string | null>(null);

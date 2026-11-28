@@ -10,60 +10,60 @@
 
   <form [formGroup]="form" class="grid">
     <mat-form-field appearance="outline">
-      <mat-label>Nombres</mat-label>
-      <input matInput formControlName="nombres" />
+      <mat-label>Nombres <span class="requerido">*</span></mat-label>
+      <input matInput formControlName="nombres" maxlength="100" />
       @if (form.controls.nombres.hasError('required')) {
-        <mat-error>Requerido</mat-error>
+        <mat-error>{{ msg.nombresRequerido }}</mat-error>
       } @else if (form.controls.nombres.hasError('maxlength')) {
-        <mat-error>Máximo 100 caracteres</mat-error>
+        <mat-error>{{ msg.nombresMax }}</mat-error>
       } @else if (errorBackend('nombres')) {
         <mat-error>{{ errorBackend('nombres') }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Apellidos</mat-label>
-      <input matInput formControlName="apellidos" />
+      <mat-label>Apellidos <span class="requerido">*</span></mat-label>
+      <input matInput formControlName="apellidos" maxlength="100" />
       @if (form.controls.apellidos.hasError('required')) {
-        <mat-error>Requerido</mat-error>
+        <mat-error>{{ msg.apellidosRequerido }}</mat-error>
       } @else if (form.controls.apellidos.hasError('maxlength')) {
-        <mat-error>Máximo 100 caracteres</mat-error>
+        <mat-error>{{ msg.apellidosMax }}</mat-error>
       } @else if (errorBackend('apellidos')) {
         <mat-error>{{ errorBackend('apellidos') }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Tipo de documento</mat-label>
+      <mat-label>Tipo de documento <span class="requerido">*</span></mat-label>
       <mat-select formControlName="tipoDocumento">
         @for (t of tipos; track t) { <mat-option [value]="t">{{ t }}</mat-option> }
       </mat-select>
       @if (form.controls.tipoDocumento.hasError('required')) {
-        <mat-error>Requerido</mat-error>
+        <mat-error>{{ msg.tipoDocumentoRequerido }}</mat-error>
       } @else if (errorBackend('tipoDocumento')) {
         <mat-error>{{ errorBackend('tipoDocumento') }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Número de documento</mat-label>
+      <mat-label>Número de documento <span class="requerido">*</span></mat-label>
       <input matInput formControlName="numeroDocumento" />
       @if (form.controls.numeroDocumento.hasError('required')) {
-        <mat-error>Requerido</mat-error>
+        <mat-error>{{ msg.numeroDocumentoRequerido }}</mat-error>
       } @else if (form.controls.numeroDocumento.hasError('minlength') || form.controls.numeroDocumento.hasError('maxlength')) {
-        <mat-error>Entre 8 y 15 caracteres</mat-error>
+        <mat-error>{{ msg.numeroDocumentoRango }}</mat-error>
       } @else if (errorBackend('numeroDocumento')) {
         <mat-error>{{ errorBackend('numeroDocumento') }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Teléfono</mat-label>
-      <input matInput formControlName="telefono" />
+      <mat-label>Teléfono <span class="requerido">*</span></mat-label>
+      <input matInput formControlName="telefono" maxlength="20" />
       @if (form.controls.telefono.hasError('required')) {
-        <mat-error>Requerido</mat-error>
+        <mat-error>{{ msg.telefonoRequerido }}</mat-error>
       } @else if (form.controls.telefono.hasError('maxlength')) {
-        <mat-error>Máximo 20 caracteres</mat-error>
+        <mat-error>{{ msg.telefonoMax }}</mat-error>
       } @else if (errorBackend('telefono')) {
         <mat-error>{{ errorBackend('telefono') }}</mat-error>
       }
@@ -71,11 +71,11 @@
 
     <mat-form-field appearance="outline">
       <mat-label>Correo (opcional)</mat-label>
-      <input matInput type="email" formControlName="correo" />
+      <input matInput type="email" formControlName="correo" maxlength="150" />
       @if (form.controls.correo.hasError('email')) {
-        <mat-error>Correo no válido</mat-error>
+        <mat-error>{{ msg.correoInvalido }}</mat-error>
       } @else if (form.controls.correo.hasError('maxlength')) {
-        <mat-error>Máximo 150 caracteres</mat-error>
+        <mat-error>{{ msg.correoMax }}</mat-error>
       } @else if (errorBackend('correo')) {
         <mat-error>{{ errorBackend('correo') }}</mat-error>
       }

@@ -58,7 +58,7 @@
           }
         </mat-select>
         @if (form.controls.tipoIncidenciaId.hasError('required')) {
-          <mat-error>Elige un tipo de incidencia</mat-error>
+          <mat-error>{{ msg.tipoIncidenciaRequerido }}</mat-error>
         }
       </mat-form-field>
 
@@ -71,7 +71,7 @@
         </mat-select>
         <mat-hint>Se propone según el tipo, puedes cambiarla</mat-hint>
         @if (form.controls.gravedad.hasError('required')) {
-          <mat-error>Elige la gravedad</mat-error>
+          <mat-error>{{ msg.gravedadRequerida }}</mat-error>
         }
       </mat-form-field>
 
@@ -79,7 +79,7 @@
         <mat-label>Fecha y hora del hecho</mat-label>
         <input matInput type="datetime-local" formControlName="fechaOcurrencia" [max]="maxFecha" />
         @if (form.controls.fechaOcurrencia.hasError('required')) {
-          <mat-error>Indica cuándo ocurrió</mat-error>
+          <mat-error>{{ msg.fechaOcurrenciaRequerida }}</mat-error>
         }
         @if (form.controls.fechaOcurrencia.hasError('fechaFutura')) {
           <mat-error>La fecha y hora no pueden estar en el futuro</mat-error>
@@ -105,10 +105,10 @@
         <mat-label>Lugar</mat-label>
         <input matInput formControlName="lugarOcurrencia" maxlength="150" placeholder="Patio, aula 3B, grupo de WhatsApp…" />
         @if (form.controls.lugarOcurrencia.hasError('required')) {
-          <mat-error>Indica el lugar (máximo 150 caracteres)</mat-error>
+          <mat-error>{{ msg.lugarRequerido }}</mat-error>
         }
         @if (form.controls.lugarOcurrencia.hasError('pattern')) {
-          <mat-error>El lugar no puede contener únicamente espacios</mat-error>
+          <mat-error>{{ msg.lugarMax }}</mat-error>
         }
       </mat-form-field>
 
@@ -117,7 +117,7 @@
         <textarea matInput rows="5" maxlength="2000" formControlName="descripcion" placeholder="Describe los hechos de manera objetiva..."></textarea>
         <mat-hint align="end">{{ form.controls.descripcion.value.length }}/2000</mat-hint>
         @if (form.controls.descripcion.hasError('required')) {
-          <mat-error>Describe el hecho</mat-error>
+          <mat-error>{{ msg.descripcionRequerida }}</mat-error>
         }
         @if (form.controls.descripcion.hasError('pattern')) {
           <mat-error>La descripción no puede contener únicamente espacios</mat-error>

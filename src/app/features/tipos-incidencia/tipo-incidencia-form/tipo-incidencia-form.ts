@@ -11,6 +11,7 @@ import { TipoIncidenciaResponseDto, TipoIncidenciaRequestDto } from '../../../co
 import { TipoIncidenciaApi } from '../../../core/services/tipo-incidencia-api';
 import { AlertService } from '../../../core/services/alert.service';
 import { mensajeDeError } from '../../../core/utils/api-error';
+import { VALIDATION_MESSAGES } from '../../../core/utils/validation-messages';
 
 @Component({
   selector: 'app-tipo-incidencia-form',
@@ -36,6 +37,9 @@ export class TipoIncidenciaForm {
 
   readonly categorias = CATEGORIAS_SISEVE;
   readonly gravedades = GRAVEDADES;
+
+  /* Mensajes exactos del Backend, usados en los mat-error del template. */
+  readonly msg = VALIDATION_MESSAGES.tipoIncidencia;
 
   guardando = signal(false);
 

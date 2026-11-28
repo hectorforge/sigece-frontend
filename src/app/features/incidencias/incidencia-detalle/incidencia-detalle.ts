@@ -215,10 +215,7 @@ export class IncidenciaDetalle {
               : 'El responsable fue asignado e inició la etapa de investigación.'
           ),
         error: (err) =>
-          this.alert.error(
-            mensajeDeError(err, 'No se pudo asignar al responsable.'),
-            'Error de asignación'
-          ),
+          this.alert.errorApi(err, 'Error de asignación', 'No se pudo asignar al responsable.'),
       });
   }
 
@@ -266,7 +263,7 @@ export class IncidenciaDetalle {
       )
       .subscribe({
         next: () => this.refrescar('Involucrado agregado', 'Se agregó correctamente al expediente.'),
-        error: (err) => this.alert.error(mensajeDeError(err, 'No se pudo registrar al involucrado')),
+        error: (err) => this.alert.errorApi(err, undefined, 'No se pudo registrar al involucrado'),
       });
   }
 
@@ -297,7 +294,7 @@ export class IncidenciaDetalle {
       )
       .subscribe({
         next: () => this.refrescar('Involucrado retirado', `${p.nombreCompleto} fue retirado del caso.`),
-        error: (err) => this.alert.error(mensajeDeError(err, 'No se pudo retirar al involucrado')),
+        error: (err) => this.alert.errorApi(err, undefined, 'No se pudo retirar al involucrado'),
       });
   }
 
@@ -314,17 +311,14 @@ export class IncidenciaDetalle {
       .subscribe({
         next: () => this.refrescar('Evidencia cargada', 'El archivo fue almacenado de manera segura.'),
         error: (e) =>
-          this.alert.error(
-            mensajeDeError(e, 'No se pudo subir la evidencia'),
-            'Error al cargar archivo'
-          ),
+          this.alert.errorApi(e, 'Error al cargar archivo', 'No se pudo subir la evidencia'),
       });
   }
 
   descargar(a: AdjuntoResponseDto): void {
     this.api.urlDescarga(a.id).subscribe({
       next: (url) => window.open(url, '_blank'),
-      error: (e) => this.alert.error(mensajeDeError(e, 'No se pudo generar el enlace de descarga.'), 'Error de descarga'),
+      error: (e) => this.alert.errorApi(e, 'Error de descarga', 'No se pudo generar el enlace de descarga.'),
     });
   }
 
@@ -376,7 +370,7 @@ export class IncidenciaDetalle {
       )
       .subscribe({
         next: () => this.refrescar('Evidencia eliminada', 'El archivo fue eliminado del expediente.'),
-        error: (err) => this.alert.error(mensajeDeError(err, 'No se pudo eliminar la evidencia')),
+        error: (err) => this.alert.errorApi(err, undefined, 'No se pudo eliminar la evidencia'),
       });
   }
 
@@ -519,10 +513,7 @@ export class IncidenciaDetalle {
       .subscribe({
         next: () => this.refrescar(tituloExito, detalleExito),
         error: (err) =>
-          this.alert.error(
-            mensajeDeError(err, 'Ocurrió un error al procesar la acción'),
-            'No se pudo completar la operación'
-          ),
+          this.alert.errorApi(err, 'No se pudo completar la operación', 'Ocurrió un error al procesar la acción'),
       });
   }
 
@@ -676,10 +667,7 @@ export class IncidenciaDetalle {
       },
       error: (err) => {
         this.exportandoExpediente.set(false);
-        this.alert.error(
-          mensajeDeError(err, 'Ocurrió un error al generar el expediente en PDF.'),
-          'Error de exportación'
-        );
+        this.alert.errorApi(err, 'Error de exportación', 'Ocurrió un error al generar el expediente en PDF.');
       },
     });
   }

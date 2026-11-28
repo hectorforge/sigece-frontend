@@ -152,7 +152,7 @@ export class EstudianteList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        this.alert.error(mensajeDeError(err, `No se pudo ${accion} al estudiante.`));
+        this.alert.errorApi(err, undefined, `No se pudo ${accion} al estudiante.`);
       },
     });
   }
@@ -177,7 +177,7 @@ export class EstudianteList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        this.alert.error(mensajeDeError(err, 'No se pudo eliminar al estudiante.'));
+        this.alert.errorApi(err, undefined, 'No se pudo eliminar al estudiante.');
       },
     });
   }

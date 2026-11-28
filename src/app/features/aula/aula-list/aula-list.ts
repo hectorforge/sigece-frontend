@@ -116,7 +116,7 @@ export class AulaList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        this.alert.error(mensajeDeError(err, 'No se pudo desasignar el tutor.'));
+        this.alert.errorApi(err, undefined, 'No se pudo desasignar el tutor.');
       },
     });
   }
@@ -146,7 +146,7 @@ export class AulaList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        this.alert.error(mensajeDeError(err, `Error al ${accion} el aula.`));
+        this.alert.errorApi(err, undefined, `Error al ${accion} el aula.`);
       },
     });
   }

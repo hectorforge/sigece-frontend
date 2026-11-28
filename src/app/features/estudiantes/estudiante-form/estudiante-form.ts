@@ -21,6 +21,7 @@ import { EstudianteApi } from '../../../core/services/estudiante-api';
 import { AulaApi } from '../../../core/services/aula-api';
 import { AlertService } from '../../../core/services/alert.service';
 import { mensajeDeError } from '../../../core/utils/api-error';
+import { VALIDATION_MESSAGES } from '../../../core/utils/validation-messages';
 
 export const fechaPasadaValidator: ValidatorFn = (
   control: AbstractControl
@@ -62,6 +63,9 @@ export class EstudianteForm implements OnInit {
   readonly backendError = signal<string | null>(null);
   readonly guardando = signal(false);
   readonly aulas = signal<AulaResponseDto[]>([]);
+
+  /* Mensajes exactos del Backend, usados en los mat-error del template. */
+  readonly msg = VALIDATION_MESSAGES.estudiante;
 
   readonly maxFecha = (() => {
     const d = new Date();

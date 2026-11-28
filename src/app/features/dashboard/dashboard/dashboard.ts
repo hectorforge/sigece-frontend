@@ -140,10 +140,7 @@ export class Dashboard {
       },
       error: (err) => {
         this.exportando.set(false);
-        this.alert.error(
-          mensajeDeError(err, `No se pudo generar el consolidado de métricas en ${formato}.`),
-          'Error al exportar métricas'
-        );
+        this.alert.errorApi(err, 'Error al exportar métricas', `No se pudo generar el consolidado de métricas en ${formato}.`);
       },
     });
   }

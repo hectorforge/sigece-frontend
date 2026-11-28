@@ -41,8 +41,9 @@ export const routes: Routes = [
       {
         path: 'notificaciones',
         canActivate: [roleGuard],
-        loadComponent: () => import('./shared/placeholder/placeholder').then((m) => m.Placeholder),
-        data: { titulo: 'Historial de Notificaciones', roles: ADMIN_Y_TUTOR },
+        loadComponent: () =>
+          import('./features/notificaciones/notificaciones-list/notificaciones-list').then((m) => m.NotificacionesList),
+        data: { titulo: 'Notificaciones', roles: TODOS_LOS_ROLES },
       },
 
       {

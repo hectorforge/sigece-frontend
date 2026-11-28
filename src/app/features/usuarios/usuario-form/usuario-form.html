@@ -3,96 +3,111 @@
 <mat-dialog-content>
   <form [formGroup]="form" class="grid">
     <mat-form-field appearance="outline">
-      <mat-label>Nombres</mat-label>
-      <input matInput formControlName="nombres" />
+      <mat-label>Nombres <span class="requerido">*</span></mat-label>
+      <input matInput formControlName="nombres" maxlength="100" />
       @if (form.controls.nombres.hasError('required') && form.controls.nombres.touched) {
-        <mat-error>Los nombres son requeridos</mat-error>
+        <mat-error>{{ msg.nombresRequerido }}</mat-error>
+      }
+      @if (form.controls.nombres.hasError('maxlength') && form.controls.nombres.touched) {
+        <mat-error>{{ msg.nombresMax }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Apellidos</mat-label>
-      <input matInput formControlName="apellidos" />
+      <mat-label>Apellidos <span class="requerido">*</span></mat-label>
+      <input matInput formControlName="apellidos" maxlength="100" />
       @if (form.controls.apellidos.hasError('required') && form.controls.apellidos.touched) {
-        <mat-error>Los apellidos son requeridos</mat-error>
+        <mat-error>{{ msg.apellidosRequerido }}</mat-error>
+      }
+      @if (form.controls.apellidos.hasError('maxlength') && form.controls.apellidos.touched) {
+        <mat-error>{{ msg.apellidosMax }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>DNI / Documento</mat-label>
+      <mat-label>DNI / Documento <span class="requerido">*</span></mat-label>
       <input matInput formControlName="dni" maxlength="15" />
       @if (form.controls.dni.hasError('required') && form.controls.dni.touched) {
-        <mat-error>El DNI es obligatorio</mat-error>
+        <mat-error>{{ msg.dniRequerido }}</mat-error>
       } @else if (form.controls.dni.hasError('pattern')) {
-        <mat-error>DNI válido de 8 a 15 dígitos numéricos</mat-error>
+        <mat-error>{{ msg.dniPatron }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Nombre de usuario</mat-label>
-      <input matInput formControlName="username" />
+      <mat-label>Nombre de usuario <span class="requerido">*</span></mat-label>
+      <input matInput formControlName="username" maxlength="50" />
       @if (form.controls.username.hasError('required') && form.controls.username.touched) {
-        <mat-error>El usuario es requerido</mat-error>
+        <mat-error>{{ msg.usernameRequerido }}</mat-error>
+      }
+      @if (form.controls.username.hasError('maxlength') && form.controls.username.touched) {
+        <mat-error>{{ msg.usernameMax }}</mat-error>
       }
     </mat-form-field>
 
     <!-- Contraseña inicial (Solo al crear) -->
     @if (!datos) {
       <mat-form-field appearance="outline">
-        <mat-label>Contraseña inicial</mat-label>
-        <input 
-          matInput 
-          [type]="ocultarPassword() ? 'password' : 'text'" 
-          formControlName="password" 
+        <mat-label>Contraseña inicial <span class="requerido">*</span></mat-label>
+        <input
+          matInput
+          [type]="ocultarPassword() ? 'password' : 'text'"
+          formControlName="password"
           placeholder="Mínimo 8 caracteres"
         />
         <button mat-icon-button matSuffix type="button" (click)="ocultarPassword.set(!ocultarPassword())">
           <mat-icon>{{ ocultarPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
         @if (form.controls.password.hasError('required') && form.controls.password.touched) {
-          <mat-error>La contraseña es requerida</mat-error>
+          <mat-error>{{ msg.passwordRequerido }}</mat-error>
         } @else if (form.controls.password.hasError('minlength')) {
-          <mat-error>Mínimo 8 caracteres</mat-error>
+          <mat-error>{{ msg.passwordMin }}</mat-error>
         }
       </mat-form-field>
     }
 
     <mat-form-field appearance="outline">
-      <mat-label>Correo electrónico</mat-label>
-      <input matInput type="email" formControlName="correo" placeholder="ejemplo@minedu.gob.pe" />
+      <mat-label>Correo electrónico <span class="requerido">*</span></mat-label>
+      <input matInput type="email" formControlName="correo" placeholder="ejemplo@minedu.gob.pe" maxlength="150" />
       @if (form.controls.correo.hasError('required') && form.controls.correo.touched) {
-        <mat-error>El correo es obligatorio</mat-error>
+        <mat-error>{{ msg.correoRequerido }}</mat-error>
       } @else if (form.controls.correo.hasError('email')) {
-        <mat-error>Formato de correo no válido</mat-error>
+        <mat-error>{{ msg.correoInvalido }}</mat-error>
+      }
+      @if (form.controls.correo.hasError('maxlength') && form.controls.correo.touched) {
+        <mat-error>{{ msg.correoMax }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Teléfono (opcional)</mat-label>
-      <input matInput formControlName="telefono" placeholder="Ej. 987654321" />
+      <input matInput formControlName="telefono" placeholder="Ej. 987654321" maxlength="20" />
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Rol institucional</mat-label>
+      <mat-label>Rol institucional <span class="requerido">*</span></mat-label>
       <mat-select formControlName="roleId">
         @for (r of roles(); track r.id) {
           <mat-option [value]="r.id">{{ r.nombre }}</mat-option>
         }
       </mat-select>
       @if (form.controls.roleId.hasError('required') && form.controls.roleId.touched) {
-        <mat-error>Debe seleccionar un rol</mat-error>
+        <mat-error>{{ msg.rolRequerido }}</mat-error>
       }
     </mat-form-field>
 
     <!-- Estado de la cuenta (Solo en edición) -->
     @if (datos) {
       <mat-form-field appearance="outline">
-        <mat-label>Estado de la cuenta</mat-label>
+        <mat-label>Estado de la cuenta <span class="requerido">*</span></mat-label>
         <mat-select formControlName="activo">
           <mat-option [value]="true">Activo</mat-option>
           <mat-option [value]="false">Inactivo / Suspendido</mat-option>
         </mat-select>
       </mat-form-field>
+      @if (form.controls.activo.hasError('required') && form.controls.activo.touched) {
+        <mat-error>{{ msg.activoRequerido }}</mat-error>
+      }
     }
   </form>
 

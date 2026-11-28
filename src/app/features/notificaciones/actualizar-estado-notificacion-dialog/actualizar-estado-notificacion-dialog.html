@@ -1,0 +1,51 @@
+<h2 mat-dialog-title>Actualizar estado de entrega</h2>
+<mat-dialog-content class="contenido">
+  <p class="instruccion">
+    Notificación <strong>{{ notificacion.id }}</strong> a
+    <strong>{{ notificacion.apoderadoNombre ?? 'apoderado' }}</strong> (estado actual:
+    <span class="estado-actual">{{ notificacion.estadoEnvio }}</span>).
+  </p>
+
+  <form [formGroup]="form">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Nuevo estado de entrega <span class="requerido">*</span></mat-label>
+      <mat-select formControlName="estadoEnvio">
+        @for (e of estados; track e) {
+          <mat-option [value]="e">{{ estadoLabel(e) }}</mat-option>
+        }
+      </mat-select>
+      @if (form.get('estadoEnvio')?.hasError('required') && form.get('estadoEnvio')?.touched) {
+        <mat-error>{{ msg.estadoEnvioRequerido }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Detalle del resultado (opcional)</mat-label>
+      <textarea matInput formControlName="detalleResultado" rows="3" placeholder="Ej. Mensaje entregado y leído por el apoderado"></textarea>
+      @if (form.get('detalleResultado')?.hasError('maxlength') && form.get('detalleResultado')?.touched) {
+        <mat-error>{{ msg.detalleResultadoMax }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>ID transacción externa (opcional)</mat-label>
+      <input matInput formControlName="idTransaccionExterno" placeholder="ID del proveedor de envío" />
+      @if (form.get('idTransaccionExterno')?.hasError('maxlength') && form.get('idTransaccionExterno')?.touched) {
+        <mat-error>{{ msg.idTransaccionMax }}</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions class="acciones">
+  <button mat-button type="button" (click)="cancelar()" [disabled]="guardando()">Cancelar</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="actualizar()"
+    [disabled]="guardando()"
+  >
+    <mat-icon *ngIf="guardando()">hourglass_top</mat-icon>
+    <span>Guardar estado</span>
+  </button>
+</mat-dialog-actions>

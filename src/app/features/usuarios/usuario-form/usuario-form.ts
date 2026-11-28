@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { UsuarioApi } from '../../../core/services/usuario-api';
 import { mensajeDeError } from '../../../core/utils/api-error';
+import { VALIDATION_MESSAGES } from '../../../core/utils/validation-messages';
 import { AlertService } from '../../../core/services/alert.service';
 import {
   RolResponseDto,
@@ -43,6 +44,9 @@ export class UsuarioForm implements OnInit {
   readonly guardando = signal(false);
   readonly roles = signal<RolResponseDto[]>([]);
   readonly ocultarPassword = signal(true);
+
+  /* Mensajes exactos del Backend, usados en los mat-error del template. */
+  readonly msg = VALIDATION_MESSAGES.usuario;
 
   readonly form = this.fb.nonNullable.group({
     nombres: [this.datos?.nombres ?? '', [Validators.required, Validators.maxLength(100)]],

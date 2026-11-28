@@ -87,7 +87,7 @@
               <mat-icon>{{ ocultarActual() ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
             @if (formPassword.get('passwordActual')?.hasError('required') && formPassword.get('passwordActual')?.touched) {
-              <mat-error>La contraseña actual es obligatoria</mat-error>
+              <mat-error>{{ msg.passwordActualRequerido }}</mat-error>
             }
           </mat-form-field>
   
@@ -108,10 +108,10 @@
               <mat-icon>{{ ocultarNuevo() ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
             @if (formPassword.get('nuevoPassword')?.hasError('required') && formPassword.get('nuevoPassword')?.touched) {
-              <mat-error>La nueva contraseña es obligatoria</mat-error>
+              <mat-error>{{ msg.passwordNuevoRequerido }}</mat-error>
             }
-            @if (formPassword.get('nuevoPassword')?.hasError('minlength')) {
-              <mat-error>Debe contener al menos 8 caracteres</mat-error>
+            @if (formPassword.get('nuevoPassword')?.hasError('minlength') || formPassword.get('nuevoPassword')?.hasError('maxlength')) {
+              <mat-error>{{ msg.passwordNuevoRango }}</mat-error>
             }
           </mat-form-field>
   
@@ -132,10 +132,10 @@
             <mat-icon>{{ ocultarConfirmar() ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
             @if (formPassword.get('confirmacionPassword')?.hasError('required') && formPassword.get('confirmacionPassword')?.touched) {
-            <mat-error>Debe confirmar la nueva contraseña</mat-error>
+            <mat-error>{{ msg.confirmacionRequerida }}</mat-error>
             }
             @if (formPassword.hasError('passwordMismatch') && formPassword.get('confirmacionPassword')?.touched) {
-            <mat-error>Las contraseñas no coinciden</mat-error>
+            <mat-error>{{ msg.passwordMismatch }}</mat-error>
             }
         </mat-form-field>
   

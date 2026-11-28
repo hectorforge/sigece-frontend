@@ -71,7 +71,7 @@ export class AsignarAulaDialog implements OnInit {
       },
       error: (err) => {
         this.guardando.set(false);
-        this.alert.error(mensajeDeError(err, 'No se pudo reasignar el aula.'));
+        this.alert.errorApi(err, undefined, 'No se pudo reasignar el aula.');
       },
     });
   }

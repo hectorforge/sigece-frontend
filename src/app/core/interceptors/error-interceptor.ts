@@ -9,7 +9,6 @@ import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { Auth } from '../auth/auth';
 import { AlertService } from '../services/alert.service';
-import { mensajeDeError } from '../utils/api-error';
 
 const REINTENTADA = new HttpContextToken<boolean>(() => false);
 const RUTAS_AUTH = ['/auth/login', '/auth/refresh', '/auth/logout'];
@@ -41,9 +40,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       if (e.status === 401) auth.logout();
-      else if (e.status === 403) alerta.error('No tiene permisos para esta acción', 'Acceso denegado');
-      else if (e.status === 400 || e.status === 409 || e.status === 404) alerta.error(mensajeDeError(e, 'Solicitud no válida'));
-      else if (e.status >= 500 || e.status === 0) alerta.error('No se pudo conectar con el servidor', 'Error de conexión');
+      else if (e.status === 403) void alerta.errorApi(e, 'Acceso denegado', 'No tiene permisos para esta acción.');
+      else if (e.status === 400 || e.status === 409 || e.status === 404) void alerta.errorApi(e, 'No se pudo completar la solicitud');
+      else if (e.status >= 500 || e.status === 0) void alerta.errorApi(e, 'Error de conexión');
 
       return throwError(() => e);
     }),

@@ -146,7 +146,7 @@ export class TipoIncidenciaList {
         this.recarga.update((n) => n + 1);
       },
       error: (err) => {
-        this.alert.error(mensajeDeError(err, `No se pudo ${accion} el tipo de incidencia.`), 'Error al cambiar estado');
+        this.alert.errorApi(err, 'Error al cambiar estado', `No se pudo ${accion} el tipo de incidencia.`);
       },
     });
   }

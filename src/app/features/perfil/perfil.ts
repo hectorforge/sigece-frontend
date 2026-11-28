@@ -20,6 +20,7 @@ import { CambioPasswordRequestDto } from '../../core/models/dtos/auth';
 import { RolResponseDto, UsuarioMantenimientoResponseDto } from '../../core/models/dtos/usuarios';
 import { Auth } from '../../core/auth/auth';
 import { mensajeDeError } from '../../core/utils/api-error';
+import { VALIDATION_MESSAGES } from '../../core/utils/validation-messages';
 
 /** Valida que la nueva contraseña y su confirmación coincidan. */
 export const passwordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
@@ -57,6 +58,9 @@ export class Perfil implements OnInit {
   readonly ocultarActual = signal(true);
   readonly ocultarNuevo = signal(true);
   readonly ocultarConfirmar = signal(true);
+
+  /* Mensajes exactos del Backend, usados en los mat-error del template. */
+  readonly msg = VALIDATION_MESSAGES.cambioPassword;
 
   readonly formPassword = this.fb.nonNullable.group(
     {

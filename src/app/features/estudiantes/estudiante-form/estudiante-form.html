@@ -10,43 +10,47 @@
 
   <form [formGroup]="form" class="grid">
     <mat-form-field appearance="outline" class="full">
-      <mat-label>Código SIAGIE</mat-label>
-      <input matInput formControlName="codigoSiagie" placeholder="Ej. 2026SC1A01" />
+      <mat-label>Código SIAGIE <span class="requerido">*</span></mat-label>
+      <input matInput formControlName="codigoSiagie" placeholder="Ej. 2026SC1A01" maxlength="20" />
       @if (form.controls.codigoSiagie.hasError('required')) {
-        <mat-error>Requerido</mat-error>
+        <mat-error>{{ msg.codigoSiagieRequerido }}</mat-error>
       } @else if (form.controls.codigoSiagie.hasError('maxlength')) {
-        <mat-error>Máximo 20 caracteres</mat-error>
+        <mat-error>{{ msg.codigoSiagieMax }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Nombres</mat-label>
-      <input matInput formControlName="nombres" />
+      <mat-label>Nombres <span class="requerido">*</span></mat-label>
+      <input matInput formControlName="nombres" maxlength="100" />
       @if (form.controls.nombres.hasError('required')) {
-        <mat-error>Requerido</mat-error>
+        <mat-error>{{ msg.nombresRequerido }}</mat-error>
+      } @else if (form.controls.nombres.hasError('maxlength')) {
+        <mat-error>{{ msg.nombresMax }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Apellidos</mat-label>
-      <input matInput formControlName="apellidos" />
+      <mat-label>Apellidos <span class="requerido">*</span></mat-label>
+      <input matInput formControlName="apellidos" maxlength="100" />
       @if (form.controls.apellidos.hasError('required')) {
-        <mat-error>Requerido</mat-error>
+        <mat-error>{{ msg.apellidosRequerido }}</mat-error>
+      } @else if (form.controls.apellidos.hasError('maxlength')) {
+        <mat-error>{{ msg.apellidosMax }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Fecha de nacimiento</mat-label>
+      <mat-label>Fecha de nacimiento <span class="requerido">*</span></mat-label>
       <input matInput type="date" formControlName="fechaNacimiento" [max]="maxFecha" />
       @if (form.controls.fechaNacimiento.hasError('required')) {
-        <mat-error>Requerida</mat-error>
+        <mat-error>{{ msg.fechaNacimientoRequerido }}</mat-error>
       } @else if (form.controls.fechaNacimiento.hasError('fechaFutura')) {
-        <mat-error>Debe ser una fecha pasada</mat-error>
+        <mat-error>{{ msg.fechaNacimientoPasada }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full">
-      <mat-label>Aula / Sección asignada</mat-label>
+      <mat-label>Aula / Sección asignada <span class="requerido">*</span></mat-label>
       <mat-select formControlName="aulaId">
         @for (a of aulas(); track a.id) {
           <mat-option [value]="a.id">
@@ -56,7 +60,7 @@
         }
       </mat-select>
       @if (form.controls.aulaId.hasError('required')) {
-        <mat-error>Debes asignar un aula al estudiante</mat-error>
+        <mat-error>{{ msg.aulaRequerido }}</mat-error>
       }
     </mat-form-field>
   </form>
