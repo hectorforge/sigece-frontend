@@ -15,55 +15,63 @@ jobs:
     name: Build and deploy job
     steps:
       - uses: actions/checkout@v4
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 10
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22.x'
           cache: 'pnpm'
+
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
+
       - name: Build Angular app
-        run: pnpm build --configuration production
-      - name: Upload artifact for deployment
-        uses: actions/upload-artifact@v4
-        with:
-          name: dist
-          path: dist/sigece-frontend/browser
-      - name: Azure Static Web Apps Build and Deploy
+        run: pnpm exec ng build --configuration production
+
+      - name: Verify build output
+        run: |
+          test -f dist/sigece-frontend/browser/index.html
+          test -f dist/sigece-frontend/browser/staticwebapp.config.json
+          ls -la dist/sigece-frontend/browser/index.html
+
+      # skip_app_build: true => app_location MUST be the built output folder
+      # and output_location MUST be empty (official SWA docs).
+      - name: Deploy to Azure Static Web Apps
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_AGREEABLE_ROCK_0D15D031E }}
-          repo_token: ${{ secrets.REPO_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: upload
           skip_app_build: true
-          app_location: "/"
-          output_location: "dist/sigece-frontend/browser"
+          app_location: "dist/sigece-frontend/browser"
+          output_location: ""
+          production_branch: "main"
 
-  pull_request_job:
+  pull_request_check_job:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    name: Pull request check
+    name: Pull request build check
     steps:
       - uses: actions/checkout@v4
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 10
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22.x'
           cache: 'pnpm'
+
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
+
       - name: Build Angular app
-        run: pnpm build --configuration production
-      - name: Run Static Web App analysis
-        uses: Azure/static-web-apps-deploy@v1
-        with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_AGREEABLE_ROCK_0D15D031E }}
-          action: analyze
+        run: pnpm exec ng build --configuration production
