@@ -41,7 +41,7 @@ jobs:
           action: upload
           skip_app_build: true
           app_location: "/"
-          output_location: "dist/sigece-frontend/browser"
+          output_location: "browser"
 
   pull_request_job:
     if: github.event_name == 'pull_request'
