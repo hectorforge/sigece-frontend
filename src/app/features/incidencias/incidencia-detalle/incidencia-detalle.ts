@@ -9,6 +9,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { EstadoProgressBarComponent } from '../../../shared/estado-progress-bar/estado-progress-bar.component';
+import { EstadoTimelineComponent } from '../../../shared/estado-timeline/estado-timeline.component';
 import {
   Observable,
   catchError,
@@ -52,6 +54,7 @@ import {
   AccionSeguimientoResponseDto,
 } from '../../../core/models/dtos/seguimiento';
 
+
 import {
   AccionData,
   AccionDialog,
@@ -60,6 +63,8 @@ import { EstadoChip } from '../../../shared/estado-chip/estado-chip';
 import { GravedadChip } from '../../../shared/gravedad-chip/gravedad-chip';
 import { MotivoDialog } from '../../../shared/motivo-dialog/motivo-dialog';
 import { InvolucradoDialog } from '../involucrado-dialog/involucrado-dialog';
+import { EnviarNotificacionDialog } from '../../notificaciones/enviar-notificacion-dialog/enviar-notificacion-dialog';
+import type { EnviarNotificacionResultado } from '../../notificaciones/enviar-notificacion-dialog/enviar-notificacion-dialog';
 import { EvidenciaDialog } from '../evidencia-dialog/evidencia-dialog';
 import { AsignarResponsableDialog } from '../asignar-responsable-dialog/asignar-responsable-dialog';
 import { ReporteApi } from '../../../core/services/reporte-api';
@@ -96,6 +101,8 @@ function aOffsetDateTimeString(valor: Date | string | null | undefined): string 
     MatTooltipModule,
     GravedadChip,
     EstadoChip,
+    EstadoProgressBarComponent,
+    EstadoTimelineComponent,
   ],
   templateUrl: './incidencia-detalle.html',
   styleUrl: './incidencia-detalle.css',
@@ -295,6 +302,35 @@ export class IncidenciaDetalle {
       .subscribe({
         next: () => this.refrescar('Involucrado retirado', `${p.nombreCompleto} fue retirado del caso.`),
         error: (err) => this.alert.errorApi(err, undefined, 'No se pudo retirar al involucrado'),
+      });
+  }
+
+  async abrirEnvioInvolucrado(p: InvolucradoResponseDto): Promise<void> {
+    if (!p.estudianteId) {
+      this.alert.aviso('Solo se puede enviar notificación a estudiantes registrados.', 'Atención');
+      return;
+    }
+
+    const ref = this.dialog.open(EnviarNotificacionDialog, {
+      width: '560px',
+      data: {
+        incidenteId: this.id,
+        codigoCaso: this.expediente()?.incidente?.codigoCaso,
+        involucradoId: p.id,
+        involucradoNombre: p.nombreCompleto,
+        estudianteId: p.estudianteId,
+      },
+    });
+
+    ref.afterClosed()
+      .pipe(filter((r: EnviarNotificacionResultado) => r?.exito === true))
+      .subscribe({
+        next: () => {
+          this.alert.exito('Notificación enviada', 'El mensaje fue aceptado para su envío.');
+          this.refrescar('Notificación enviada', 'El mensaje fue registrado.');
+        },
+        error: (err) =>
+          this.alert.errorApi(err, 'Error al enviar notificación', 'No se pudo enviar la notificación.'),
       });
   }
 
@@ -627,15 +663,15 @@ export class IncidenciaDetalle {
       this.abrir(
         {
           titulo: 'Acta y Cierre Definitivo del Caso',
-          mensaje: 'El cierre es formal y definitivo. Registra el acta y las conclusiones institucionales.',
+          mensaje: 'El cierre es formal y definitivo. Adjunta el documento del acta y registra las conclusiones institucionales.',
           confirmar: 'Cerrar caso definitivamente',
           campos: [
             {
-              nombre: 'actaCierre',
-              etiqueta: 'Texto o número del Acta de cierre',
-              tipo: 'area',
+              nombre: 'actaArchivo',
+              etiqueta: 'Documento del Acta de cierre (PDF, Word o imagen, máx. 15 MB)',
+              tipo: 'archivo',
               requerido: true,
-              minimo: 10,
+              accept: '.pdf,.doc,.docx,.odt,.jpg,.jpeg,.png',
             },
             {
               nombre: 'conclusionesFinales',
@@ -645,10 +681,31 @@ export class IncidenciaDetalle {
             },
           ],
         },
-        (v) => this.api.cerrar(this.id, v['actaCierre'], v['conclusionesFinales']).pipe(map(() => void 0)),
+        (v) =>
+          this.api
+            .cerrar(this.id, v['actaArchivo'] as unknown as File, v['conclusionesFinales'])
+            .pipe(map(() => void 0)),
         '¡Caso cerrado!',
         'El expediente fue formalmente concluido y archivado.'
       );
+    });
+  }
+
+  esActaDocumento(acta: string | null | undefined): boolean {
+    return !!acta && acta.includes('|incidentes/');
+  }
+
+  nombreActa(acta: string | null | undefined): string {
+    if (!acta) return 'Acta de cierre';
+    const separador = acta.lastIndexOf('|');
+    return separador > 0 ? acta.substring(0, separador) : 'Acta de cierre';
+  }
+
+  descargarActaCierre(): void {
+    this.api.urlActaCierre(this.id).subscribe({
+      next: (url) => window.open(url, '_blank'),
+      error: (err) =>
+        this.alert.errorApi(err, 'No se pudo descargar el acta', 'El acta de cierre no está disponible como documento.'),
     });
   }
 

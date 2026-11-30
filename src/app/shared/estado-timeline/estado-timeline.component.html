@@ -1,0 +1,14 @@
+<div class="timeline-container">
+  <div class="timeline-line"></div>
+  
+  @for (estado of estados; track estado) {
+    <div class="timeline-node" 
+         [class.active]="estaPasado(estado)"
+         [class.future]="!estaPasado(estado)"
+         [class.current]="esActual(estado)">
+      <span class="node-label">{{ estado }}</span>
+      <span class="node-date">{{ formattedDates.get(estado) }}</span>
+      <span class="node-fechabitacora">{{ obtenerFechaFormateada(estado) }}</span>
+    </div>
+  }
+</div>

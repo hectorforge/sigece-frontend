@@ -19,11 +19,12 @@ import { MatSelectModule } from '@angular/material/select';
 export interface CampoAccion {
   nombre: string;
   etiqueta: string;
-  tipo: 'texto' | 'area' | 'select' | 'fecha';
+  tipo: 'texto' | 'area' | 'select' | 'fecha' | 'archivo';
   requerido?: boolean;
   minimo?: number;
   valor?: string;
   opciones?: { valor: string; texto: string }[];
+  accept?: string;
 }
 
 export interface AccionData {
@@ -49,6 +50,9 @@ export interface AccionData {
 export class AccionDialog {
   data = inject<AccionData>(MAT_DIALOG_DATA);
   private ref = inject(MatDialogRef<AccionDialog>);
+
+  /** Nombre del archivo seleccionado por campo (solo para tipo "archivo"). */
+  archivoNombre: Record<string, string> = {};
 
   form = new FormGroup(
     Object.fromEntries(
@@ -103,6 +107,18 @@ export class AccionDialog {
     tipoAccion.valueChanges.subscribe((tipo) => {
       actualizarValidacion(tipo);
     });
+  }
+
+  onArchivo(event: Event, nombre: string): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files && input.files.length > 0 ? input.files[0] : null;
+
+    const control = this.form.get(nombre);
+    control?.setValue(archivo as unknown as string);
+    control?.markAsTouched();
+    control?.updateValueAndValidity();
+
+    this.archivoNombre[nombre] = archivo ? archivo.name : "";
   }
 
   aceptar(): void {

@@ -1,0 +1,41 @@
+<nav class="stepper" aria-label="Recorrido de estados del expediente">
+  <ol class="pasos">
+    @for (paso of pasos; track paso.codigo; let i = $index) {
+      <li
+        class="paso"
+        [class.completado]="paso.completado"
+        [class.actual]="paso.actual"
+        [class.pendiente]="!paso.completado"
+        [attr.aria-current]="paso.actual ? 'step' : null"
+      >
+        <span class="marcador" aria-hidden="true">
+          @if (paso.completado) {
+            &#10003;
+          } @else {
+            {{ i + 1 }}
+          }
+        </span>
+
+        <span class="textos">
+          <span class="etiqueta">{{ paso.etiqueta }}</span>
+
+          <span class="fecha">
+            @if (paso.primeraFecha) {
+              Desde {{ paso.primeraFecha }}
+            } @else if (paso.completado) {
+              Sin fecha registrada
+            } @else {
+              Pendiente
+            }
+          </span>
+
+          @if (paso.veces > 1) {
+            <span class="veces" [title]="'Entró ' + paso.veces + ' veces; se muestra la primera'">
+              ×{{ paso.veces }}
+            </span>
+          }
+        </span>
+      </li>
+    }
+  </ol>
+</nav>

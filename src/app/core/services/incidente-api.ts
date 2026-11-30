@@ -133,11 +133,15 @@ export class IncidenteApi {
       .pipe(map((r) => r.data!));
   }
 
-  /** POST /api/v1/incidentes/{id}/cierre - Cerrar caso con acta */
-  cerrar(incidenteId: string, actaCierre: string, conclusionesFinales: string): Observable<IncidenteResponseDto> {
-    const dto: CerrarCasoRequestDto = { actaCierre, conclusionesFinales };
+  /** POST /api/v1/incidentes/{id}/cierre - Cerrar caso con documento de acta (multipart/form-data) */
+  cerrar(incidenteId: string, archivo: File, conclusionesFinales: string): Observable<IncidenteResponseDto> {
+    const fd = new FormData();
+    const dto = { conclusionesFinales };
+    fd.append('datos', new Blob([JSON.stringify(dto)], { type: 'application/json' }));
+    fd.append('archivo', archivo, archivo.name);
+
     return this.http
-      .post<ApiResponse<IncidenteResponseDto>>(`${this.base}/${incidenteId}/cierre`, dto)
+      .post<ApiResponse<IncidenteResponseDto>>(`${this.base}/${incidenteId}/cierre`, fd)
       .pipe(map((r) => r.data!));
   }
 
@@ -188,6 +192,13 @@ export class IncidenteApi {
   // Involucrados (IIncidenteInvolucradoContractApi)
   // ─────────────────────────────────────────────────────────────────────────
 
+  /** GET /api/v1/incidentes/{id}/involucrados - Listar involucrados del incidente */
+  listarInvolucrados(incidenteId: string): Observable<InvolucradoResponseDto[]> {
+    return this.http
+      .get<ApiResponse<InvolucradoResponseDto[]>>(`${this.base}/${incidenteId}/involucrados`)
+      .pipe(map((r) => r.data ?? []));
+  }
+
   /** POST /api/v1/incidentes/{id}/involucrados - Agregar involucrado */
   agregarInvolucrado(incidenteId: string, dto: InvolucradoRequestDto): Observable<InvolucradoResponseDto> {
     return this.http
@@ -223,6 +234,14 @@ export class IncidenteApi {
     const params = new HttpParams().set('minutos', String(minutos));
     return this.http
       .get<ApiResponse<AdjuntoUrlResponseDto>>(`${environment.apiUrl}/adjuntos/${adjuntoId}/descarga`, { params })
+      .pipe(map((r) => r.data!.urlDescargaTemporal));
+  }
+
+  /** GET /api/v1/incidentes/{id}/acta-cierre/descarga - URL temporal del acta de cierre */
+  urlActaCierre(incidenteId: string, minutos = 15): Observable<string> {
+    const params = new HttpParams().set('minutos', String(minutos));
+    return this.http
+      .get<ApiResponse<{ urlDescargaTemporal: string }>>(`${this.base}/${incidenteId}/acta-cierre/descarga`, { params })
       .pipe(map((r) => r.data!.urlDescargaTemporal));
   }
 

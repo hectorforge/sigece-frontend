@@ -40,23 +40,47 @@
   } @else {
     <p class="instruccion">
       Envíe una notificación manual al apoderado del incidente
-      <strong>{{ data.codigoCaso }}</strong>. Los campos marcados con <span class="requerido">*</span> son obligatorios.
+      <strong>{{ data.codigoCaso }}</strong>. El estudiante y el código de caso se completan
+      automáticamente desde el expediente; solo llene los datos propios de la plantilla.
     </p>
 
     <form [formGroup]="form">
+      <!-- Estudiante (readonly, tomado del involucrado seleccionado) -->
       <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Estudiante <span class="requerido">*</span></mat-label>
-        <input matInput type="number" formControlName="estudianteId" placeholder="ID del estudiante" />
-        @if (form.get('estudianteId')?.hasError('required') && form.get('estudianteId')?.touched) {
-          <mat-error>{{ msg.estudianteRequerido }}</mat-error>
+        <mat-label>Estudiante</mat-label>
+        <input matInput type="text" [value]="nombreEstudiante()" readonly />
+        <mat-hint>Se completa automáticamente desde el involucrado</mat-hint>
+      </mat-form-field>
+
+      <!-- Código de caso (readonly, cargado desde el incidente seleccionado) -->
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Código de caso</mat-label>
+        <input matInput type="text" [value]="data.codigoCaso" readonly />
+        <mat-hint>Se completa automáticamente desde el expediente</mat-hint>
+      </mat-form-field>
+
+      <!-- Estudiante ID (oculto, se carga automáticamente) -->
+      <input type="hidden" formControlName="estudianteId" />
+
+      <!-- Apoderado (combo) -->
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Apoderado <span class="requerido">*</span></mat-label>
+        <mat-select formControlName="apoderadoId" [disabled]="cargandoApoderados()">
+          @for (ap of apoderados(); track ap.id) {
+            <mat-option [value]="ap.id">{{ ap.nombres }} {{ ap.apellidos }}</mat-option>
+          }
+        </mat-select>
+        @if (cargandoApoderados()) {
+          <mat-hint>Cargando apoderados del involucrado…</mat-hint>
+        } @else if (apoderados().length === 0) {
+          <mat-hint class="sin-apoderados">Este estudiante no tiene apoderados registrados.</mat-hint>
+        }
+        @if (form.get('apoderadoId')?.hasError('required') && form.get('apoderadoId')?.touched) {
+          <mat-error>Debe seleccionar un apoderado</mat-error>
         }
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Apoderado (opcional)</mat-label>
-        <input matInput type="number" formControlName="apoderadoId" placeholder="ID del apoderado" />
-      </mat-form-field>
-
+      <!-- Tipo de notificación -->
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>Tipo de notificación <span class="requerido">*</span></mat-label>
         <mat-select formControlName="tipoNotificacion">
@@ -69,34 +93,37 @@
         }
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Canal</mat-label>
-        <mat-select formControlName="canal">
-          @for (canal of canales; track canal) {
-            <mat-option [value]="canal">{{ canalLabel(canal) }}</mat-option>
+      <!-- Parámetros que la plantilla toma automáticamente del expediente -->
+      @for (param of parametrosAuto(); track param.clave) {
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ param.etiqueta }}</mat-label>
+          <input matInput [value]="param.valor" readonly />
+          <mat-hint>Automático (parámetro {{ param.clave }})</mat-hint>
+        </mat-form-field>
+      }
+
+      <!-- Parámetros editables: solo los que recibe la plantilla seleccionada -->
+      @for (param of parametros(); track param.clave) {
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ param.etiqueta }} <span class="requerido">*</span></mat-label>
+          @if (param.tipo === 'textarea') {
+            <textarea matInput [formControlName]="'param' + param.clave" rows="3"></textarea>
+          } @else {
+            <input matInput [formControlName]="'param' + param.clave" [type]="param.tipo || 'text'" />
           }
-        </mat-select>
-      </mat-form-field>
+          @if (form.get('param' + param.clave)?.hasError('required') && form.get('param' + param.clave)?.touched) {
+            <mat-error>Este campo es obligatorio</mat-error>
+          }
+        </mat-form-field>
+      }
 
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Destino (teléfono / correo)</mat-label>
-        <input matInput formControlName="destino" placeholder="Ej. 51987654321" />
-        @if (form.get('destino')?.hasError('maxlength') && form.get('destino')?.touched) {
-          <mat-error>{{ msg.destinoMax }}</mat-error>
-        }
-      </mat-form-field>
-
+      <!-- Asunto (opcional) -->
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>Asunto</mat-label>
         <input matInput formControlName="asunto" />
         @if (form.get('asunto')?.hasError('maxlength') && form.get('asunto')?.touched) {
           <mat-error>{{ msg.asuntoMax }}</mat-error>
         }
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Mensaje</mat-label>
-        <textarea matInput formControlName="mensaje" rows="3"></textarea>
       </mat-form-field>
     </form>
   }

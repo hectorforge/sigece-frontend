@@ -3,21 +3,39 @@
   @if (data.mensaje) { <p class="msg">{{ data.mensaje }}</p> }
   <form [formGroup]="form" class="col">
     @for (c of data.campos; track c.nombre) {
-      <mat-form-field appearance="outline">
-        <mat-label>{{ c.etiqueta }}</mat-label>
-        @switch (c.tipo) {
-          @case ('select') {
-            <mat-select [formControlName]="c.nombre">
-              @for (o of c.opciones; track o.valor) { <mat-option [value]="o.valor">{{ o.texto }}</mat-option> }
-            </mat-select>
+      @if (c.tipo === 'archivo') {
+        <div class="archivo">
+          <label class="archivo-label" [for]="'archivo-' + c.nombre">{{ c.etiqueta }}</label>
+          <input
+            [id]="'archivo-' + c.nombre"
+            type="file"
+            [accept]="c.accept ?? ''"
+            (change)="onArchivo($event, c.nombre)"
+          />
+          @if (archivoNombre[c.nombre]) {
+            <span class="archivo-nombre">{{ archivoNombre[c.nombre] }}</span>
           }
-          @case ('area') { <textarea matInput rows="4" [formControlName]="c.nombre"></textarea> }
-          @case ('fecha') { <input matInput type="datetime-local" [formControlName]="c.nombre" /> }
-          @default { <input matInput [formControlName]="c.nombre" /> }
-        }
-        @if (form.get(c.nombre)?.hasError('required')) { <mat-error>{{ c.etiqueta }} es obligatorio</mat-error> }
-        @if (form.get(c.nombre)?.hasError('minlength')) { <mat-error>Mínimo {{ c.minimo }} caracteres</mat-error> }
-      </mat-form-field>
+          @if (form.get(c.nombre)?.hasError('required')) {
+            <mat-error>{{ c.etiqueta }} es obligatorio</mat-error>
+          }
+        </div>
+      } @else {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ c.etiqueta }}</mat-label>
+          @switch (c.tipo) {
+            @case ('select') {
+              <mat-select [formControlName]="c.nombre">
+                @for (o of c.opciones; track o.valor) { <mat-option [value]="o.valor">{{ o.texto }}</mat-option> }
+              </mat-select>
+            }
+            @case ('area') { <textarea matInput rows="4" [formControlName]="c.nombre"></textarea> }
+            @case ('fecha') { <input matInput type="datetime-local" [formControlName]="c.nombre" /> }
+            @default { <input matInput [formControlName]="c.nombre" /> }
+          }
+          @if (form.get(c.nombre)?.hasError('required')) { <mat-error>{{ c.etiqueta }} es obligatorio</mat-error> }
+          @if (form.get(c.nombre)?.hasError('minlength')) { <mat-error>Mínimo {{ c.minimo }} caracteres</mat-error> }
+        </mat-form-field>
+      }
     }
   </form>
 </mat-dialog-content>

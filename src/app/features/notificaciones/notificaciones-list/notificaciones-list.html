@@ -1,82 +1,43 @@
 <header class="cabecera">
   <div class="titulos">
-    <h2>Notificaciones a Apoderados</h2>
+    <h2>Historial de Notificaciones a Apoderados</h2>
     <p class="subtitulo">
-      Historial y envío manual de avisos (WhatsApp y otros canales) vinculados a un incidente o apoderado.
+      Consulta del historial de notificaciones emitidas. Solo lectura: no se pueden enviar mensajes desde aquí.
     </p>
   </div>
 
   <span class="espacio"></span>
 
   <div class="acciones-cabecera">
-    @if (puedeEnviar) {
-      <button
-        mat-flat-button
-        color="primary"
-        [disabled]="cargando() || !incidenteSeleccionado()"
-        (click)="abrirEnvio()"
-        matTooltip="Enviar notificación manual al apoderado del incidente seleccionado"
-      >
-        <mat-icon>send</mat-icon>
-        <span>Enviar notificación</span>
-      </button>
-    }
-    @if (puedeAutomatico) {
-      <button
-        mat-stroked-button
-        (click)="abrirEnvioAutomatico()"
-        matTooltip="Disparar notificación automática desde el expediente del incidente (solo Administrador)"
-      >
-        <mat-icon>automation</mat-icon>
-        <span>Envío automático</span>
-      </button>
-    }
-    @if (puedePrueba) {
-      <button
-        mat-stroked-button
-        color="accent"
-        (click)="abrirPruebaWhatsApp()"
-        matTooltip="Enviar un mensaje de prueba por WhatsApp (solo Administrador)"
-      >
-        <mat-icon>phone</mat-icon>
-        <span>Prueba WhatsApp</span>
-      </button>
-    }
+    <span class="modo-leyenda">Modo:</span>
+    <button mat-button [class.activo]="modo() === 'incidente'" (click)="cambiarModo('incidente')">
+      <mat-icon>folder</mat-icon>
+      <span>Incidente</span>
+    </button>
+    <button mat-button [class.activo]="modo() === 'apoderado'" (click)="cambiarModo('apoderado')">
+      <mat-icon>person</mat-icon>
+      <span>Apoderado</span>
+    </button>
   </div>
 </header>
 
 <div class="filtros">
-  <!-- Selector de modo: por incidente o por apoderado -->
   <div class="modo-selector">
     <span class="modo-leyenda">Ver notificaciones de:</span>
-    <button
-      mat-button
-      [class.activo]="modo() === 'incidente'"
-      (click)="cambiarModo('incidente')"
-    >
+    <button mat-button [class.activo]="modo() === 'incidente'" (click)="cambiarModo('incidente')">
       <mat-icon>folder</mat-icon>
       <span>Incidente</span>
     </button>
-    <button
-      mat-button
-      [class.activo]="modo() === 'apoderado'"
-      (click)="cambiarModo('apoderado')"
-    >
+    <button mat-button [class.activo]="modo() === 'apoderado'" (click)="cambiarModo('apoderado')">
       <mat-icon>person</mat-icon>
       <span>Apoderado</span>
     </button>
   </div>
 
-  <!-- Búsqueda por incidente -->
   <div class="busqueda" [class.oculto]="modo() !== 'incidente'">
     <mat-form-field appearance="outline" class="buscar-incidente">
       <mat-label>Buscar incidente</mat-label>
-      <input
-        matInput
-        [(ngModel)]="terminoIncidente"
-        placeholder="Código del caso o término..."
-        (keyup.enter)="buscarIncidentes()"
-      />
+      <input matInput [(ngModel)]="terminoIncidente" placeholder="Código del caso o término..." (keyup.enter)="buscarIncidentes()" />
       <mat-icon matSuffix>search</mat-icon>
       <button
         mat-icon-button
@@ -91,7 +52,6 @@
     </mat-form-field>
   </div>
 
-  <!-- Búsqueda por apoderado -->
   <div class="apoderado-buscar" [class.oculto]="modo() !== 'apoderado'">
     <mat-form-field appearance="outline">
       <mat-label>ID del apoderado</mat-label>
@@ -100,7 +60,7 @@
     <button
       mat-flat-button
       color="primary"
-      [disabled]="cargando() || !apoderadoId() || !puedeListar"
+      [disabled]="cargando() || !apoderadoId()"
       (click)="cargarNotificaciones()"
     >
       <mat-icon>search</mat-icon>
@@ -131,7 +91,7 @@
   <button
     mat-flat-button
     color="primary"
-    [disabled]="cargando() || !puedeListar"
+    [disabled]="cargando() || !podeListar"
     [class.oculto]="modo() === 'incidente' && !incidenteSeleccionado()"
     (click)="cargarNotificaciones()"
   >
@@ -140,7 +100,6 @@
   </button>
 </div>
 
-<!-- Contexto del incidente seleccionado -->
 @if (incidenteSeleccionado()) {
   <div class="contexto-incidente">
     <span class="etiqueta-contexto">Incidente:</span>
@@ -167,6 +126,10 @@
       <th mat-header-cell *matHeaderCellDef>Apoderado</th>
       <td mat-cell *matCellDef="let n">
         <strong>{{ n.apoderadoNombre ?? '—' }}</strong>
+        @if (n.apoderadoId != null) {
+          <br />
+          <small class="text-muted">ID: {{ n.apoderadoId }}</small>
+        }
         @if (n.estudianteId != null) {
           <br />
           <small class="text-muted">Estudiante vinculado</small>
@@ -215,28 +178,7 @@
     <ng-container matColumnDef="acciones">
       <th mat-header-cell *matHeaderCellDef>Acciones</th>
       <td mat-cell *matCellDef="let n" class="col-acciones">
-        <button
-          mat-icon-button
-          [matMenuTriggerFor]="menuAccion"
-          [disabled]="!puedeActualizarEstado && !puedeReintentar"
-          title="Acciones sobre la notificación"
-        >
-          <mat-icon>more_vert</mat-icon>
-        </button>
-        <mat-menu #menuAccion="matMenu">
-          @if (puedeReintentar && n.estadoEnvio === 'FALLIDO') {
-            <button mat-menu-item color="warn" (click)="reintentar(n)">
-              <mat-icon>repeat</mat-icon>
-              <span>Reintentar envío</span>
-            </button>
-          }
-          @if (puedeActualizarEstado) {
-            <button mat-menu-item (click)="abrirActualizarEstado(n)">
-              <mat-icon>edit</mat-icon>
-              <span>Actualizar estado de entrega</span>
-            </button>
-          }
-        </mat-menu>
+        <span class="text-muted">Solo lectura</span>
       </td>
     </ng-container>
 

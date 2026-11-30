@@ -43,6 +43,9 @@ export interface IncidenteResponseDto {
   observacionesSiseve: string | null;
   derivadoPorNombre: string | null;
   createdAt: string;
+  fechaEstado: string | null;
+  historialEstado?: Array<{ id: number; fechaCambio: string; estadoAnterior: string; estadoNuevo: string; usuarioCambio: number | null }> | null;
+  bitacoraEstado?: Array<{ id: number; fechaInicio: string; estado: string; fechaInicioFormato: string; usuarioCambio: number | null }> | null;
 }
 
 /** Datos resumidos de un incidente para listados. */
@@ -86,9 +89,8 @@ export interface CambiarEstadoRequestDto {
   motivo: string;
 }
 
-/** Datos de entrada para cerrar un caso con acta y conclusiones. */
+/** Datos de entrada para cerrar un caso con sus conclusiones finales. */
 export interface CerrarCasoRequestDto {
-  actaCierre: string;
   conclusionesFinales: string;
 }
 

@@ -77,6 +77,15 @@
   }
 </header>
 
+<!-- Línea de tiempo de estados del expediente -->
+<div class="expediente-contenido">
+  <app-estado-progress-bar
+    [historial]="e.incidente.historialEstado"
+    [incidenteEstado]="e.incidente.estado"
+    [fechaRegistro]="e.incidente.fechaRegistro"
+  />
+</div>
+
 <p class="tipo">{{ e.incidente.tipoIncidenciaNombre }}</p>
 
 <mat-tab-group animationDuration="0ms">

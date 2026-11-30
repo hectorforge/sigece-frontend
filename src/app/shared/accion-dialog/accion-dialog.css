@@ -1,8 +1,79 @@
-.col {
+.archivo {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    min-width: min(460px, 80vw);
+    padding: 12px;
+    border: 1px dashed #b0b0b0;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: min(440px, 80vw);
+}
+
+.estado-historial {
+    margin-top: 16px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+}
+
+.estado-historial h3 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    color: #333;
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 4px;
+}
+
+.timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.timeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.timeline-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1a73e8;
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+.timeline-label {
+    min-width: 120px;
+    font-weight: bold;
+    color: #333;
+    font-size: 13px;
+}
+
+.timeline-fecha {
+    color: #666;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.archivo-label {
+    font-size: 14px;
+    color: #333;
+}
+
+.archivo-nombre {
+    font-size: 13px;
+    color: #1a73e8;
+    word-break: break-all;
 }
 
 .msg {
