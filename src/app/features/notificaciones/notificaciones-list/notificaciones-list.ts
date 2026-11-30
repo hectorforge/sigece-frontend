@@ -1,20 +1,20 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatDialog } from '@angular/material/dialog';
 
 import { Auth } from '../../../core/auth/auth';
 import { AlertService } from '../../../core/services/alert.service';
+import { ApoderadoApi } from '../../../core/services/apoderado-api';
 import { NotificacionApi } from '../../../core/services/notificacion-api';
 import { IncidenteApi } from '../../../core/services/incidente-api';
+import { ApoderadoResponseDto } from '../../../core/models/dtos/apoderados';
 import { NotificacionResponseDto } from '../../../core/models/dtos/notificaciones';
 import { IncidenteResumenResponseDto } from '../../../core/models/dtos/incidentes';
 import {
@@ -27,6 +27,9 @@ import {
 } from '../../../core/models/enums';
 
 const ROLES_LISTAR = ['ROLE_ADMINISTRADOR', 'ROLE_TUTOR', 'ROLE_PSICOLOGO'];
+const MIN_TERMINO = 3;
+const LIMITE_RESULTADOS = 5;
+const TAMANOS_PAGINA = [5, 10, 25, 50];
 
 @Component({
   selector: 'app-notificaciones-list',
@@ -39,23 +42,21 @@ const ROLES_LISTAR = ['ROLE_ADMINISTRADOR', 'ROLE_TUTOR', 'ROLE_PSICOLOGO'];
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
-    MatSelectModule,
+    MatPaginatorModule,
     MatTableModule,
-    MatMenuModule,
     MatTooltipModule,
   ],
   templateUrl: './notificaciones-list.html',
   styleUrl: './notificaciones-list.css',
 })
-export class NotificacionesList implements OnInit {
+export class NotificacionesList {
   private readonly alert = inject(AlertService);
+  private readonly apoderadoApi = inject(ApoderadoApi);
   private readonly notificacionApi = inject(NotificacionApi);
   private readonly incidenteApi = inject(IncidenteApi);
   private readonly auth = inject(Auth);
-  private readonly dialog = inject(MatDialog);
 
   readonly podeListar = this.auth.tieneRol(ROLES_LISTAR);
-
   readonly modo = signal<'incidente' | 'apoderado'>('incidente');
 
   readonly canalLabel = (c: CanalNotificacion) => CANAL_NOTIFICACION_LABELS[c];
@@ -77,32 +78,57 @@ export class NotificacionesList implements OnInit {
     }
   };
 
+  // Búsqueda de incidente
   readonly terminoIncidente = signal('');
   readonly incidentesEncontrados = signal<IncidenteResumenResponseDto[]>([]);
-  readonly buscandoIncidentes = signal(false);
-  readonly apoderadoId = signal('');
   readonly incidenteSeleccionado = signal<IncidenteResumenResponseDto | null>(null);
+  readonly buscandoIncidentes = signal(false);
+
+  // Búsqueda de apoderado
+  readonly terminoApoderado = signal('');
+  readonly apoderadosEncontrados = signal<ApoderadoResponseDto[]>([]);
+  readonly apoderadoSeleccionado = signal<ApoderadoResponseDto | null>(null);
+  readonly buscandoApoderados = signal(false);
+
+  readonly buscando = computed(() =>
+    this.modo() === 'incidente' ? this.buscandoIncidentes() : this.buscandoApoderados()
+  );
+
   readonly cargando = signal(false);
   readonly notificaciones = signal<NotificacionResponseDto[]>([]);
+
+  readonly pageSize = signal(5);
+  readonly pageIndex = signal(0);
+  readonly pageSizeOptions = TAMANOS_PAGINA;
+  readonly notificacionesPaginadas = computed(() => {
+    const inicio = this.pageIndex() * this.pageSize();
+    return this.notificaciones().slice(inicio, inicio + this.pageSize());
+  });
 
   readonly columnas = [
     'tipo', 'apoderado', 'destino', 'canal', 'origen',
     'fechaEnvio', 'estado', 'intentos', 'acciones',
   ];
 
-  ngOnInit(): void {
-    this.notificaciones.set([]);
-  }
-
   cambiarModo(m: 'incidente' | 'apoderado'): void {
     this.modo.set(m);
     this.incidenteSeleccionado.set(null);
-    this.apoderadoId.set('');
     this.incidentesEncontrados.set([]);
+    this.apoderadoSeleccionado.set(null);
+    this.apoderadosEncontrados.set([]);
     this.notificaciones.set([]);
+    this.pageIndex.set(0);
   }
 
-  async buscarIncidentes(): Promise<void> {
+  buscar(): void {
+    if (this.modo() === 'incidente') {
+      this.buscarIncidentes();
+    } else {
+      this.buscarApoderados();
+    }
+  }
+
+  private buscarIncidentes(): void {
     const termino = this.terminoIncidente().trim();
     if (!termino) {
       this.alert.aviso('Ingrese un código o término de incidente para buscar.', 'Atención');
@@ -110,43 +136,71 @@ export class NotificacionesList implements OnInit {
     }
     this.buscandoIncidentes.set(true);
     this.incidentesEncontrados.set([]);
-    try {
-      const data = await this.incidenteApi
-        .buscar({ termino, page: 0, size: 10 })
-        .toPromise();
-      this.incidentesEncontrados.set(data?.content ?? []);
-    } catch (err) {
-      this.alert.errorApi(err, 'Error al buscar incidentes', 'No se pudo encontrar el incidente indicado.');
-    } finally {
-      this.buscandoIncidentes.set(false);
+    this.incidenteApi.buscar({ termino, page: 0, size: LIMITE_RESULTADOS }).subscribe({
+      next: (data) => {
+        this.incidentesEncontrados.set(data?.content ?? []);
+        this.buscandoIncidentes.set(false);
+      },
+      error: (err) => {
+        this.buscandoIncidentes.set(false);
+        this.alert.errorApi(err, 'Error al buscar incidentes', 'No se pudo encontrar el incidente indicado.');
+      },
+    });
+  }
+
+  private buscarApoderados(): void {
+    const termino = this.terminoApoderado().trim();
+    if (termino.length < MIN_TERMINO) {
+      this.alert.aviso(`Ingrese al menos ${MIN_TERMINO} letras para buscar.`, 'Atención');
+      return;
     }
+    this.buscandoApoderados.set(true);
+    this.apoderadosEncontrados.set([]);
+    this.apoderadoApi
+      .buscar({ termino, tipoDocumento: '', page: 0, size: LIMITE_RESULTADOS })
+      .subscribe({
+        next: (r) => {
+          this.apoderadosEncontrados.set(r.content);
+          this.buscandoApoderados.set(false);
+        },
+        error: (err) => {
+          this.buscandoApoderados.set(false);
+          this.alert.errorApi(err, 'Error al buscar apoderados', 'No se pudieron obtener los apoderados.');
+        },
+      });
   }
 
   seleccionarIncidente(inc: IncidenteResumenResponseDto): void {
+    if (!this.podeListar) return;
     this.incidenteSeleccionado.set(inc);
+    this.incidentesEncontrados.set([]);
     this.cargarPorIncidente(inc.id);
   }
 
-  cargarNotificaciones(): void {
-    if (this.modo() === 'incidente') {
-      const id = this.incidenteSeleccionado()?.id;
-      if (!id) {
-        this.alert.aviso('Seleccione un incidente antes de cargar las notificaciones.', 'Atención');
-        return;
-      }
-      this.cargarPorIncidente(id);
-      return;
-    }
+  seleccionarApoderado(a: ApoderadoResponseDto): void {
+    if (!this.podeListar) return;
+    this.apoderadoSeleccionado.set(a);
+    this.apoderadosEncontrados.set([]);
+    this.cargarPorApoderado(a.id);
+  }
 
-    const id = Number(this.apoderadoId());
-    if (!id) {
-      this.alert.aviso('Ingrese un ID de apoderado válido.', 'Atención');
-      return;
-    }
-    this.cargarPorApoderado(id);
+  quitarIncidente(): void {
+    this.incidenteSeleccionado.set(null);
+    this.notificaciones.set([]);
+  }
+
+  quitarApoderado(): void {
+    this.apoderadoSeleccionado.set(null);
+    this.notificaciones.set([]);
+  }
+
+  paginar(e: PageEvent): void {
+    this.pageSize.set(e.pageSize);
+    this.pageIndex.set(e.pageIndex);
   }
 
   private cargarPorIncidente(incidenteId: string): void {
+    this.pageIndex.set(0);
     this.cargando.set(true);
     this.notificacionApi.listarPorIncidente(incidenteId).subscribe({
       next: (data) => {
@@ -161,6 +215,7 @@ export class NotificacionesList implements OnInit {
   }
 
   private cargarPorApoderado(apoderadoId: number): void {
+    this.pageIndex.set(0);
     this.cargando.set(true);
     this.notificacionApi.listarPorApoderado(apoderadoId).subscribe({
       next: (data) => {
@@ -172,25 +227,5 @@ export class NotificacionesList implements OnInit {
         this.alert.errorApi(err, 'Error al cargar notificaciones', 'No se pudieron obtener las notificaciones del apoderado.');
       },
     });
-  }
-
-  async abrirEnvio(): Promise<void> {
-    this.alert.aviso('El envío de notificaciones está deshabilitado en esta vista. Use el módulo de incidentes para enviar mensajes a los apoderados.', 'Atención');
-  }
-
-  async reintentar(notificacion: NotificacionResponseDto): Promise<void> {
-    this.alert.aviso('Las operaciones de reenvío y actualización de estado están deshabilitadas en esta vista solo lectura.', 'Atención');
-  }
-
-  async abrirActualizarEstado(notificacion: NotificacionResponseDto): Promise<void> {
-    this.alert.aviso('Las operaciones de reenvío y actualización de estado están deshabilitadas en esta vista solo lectura.', 'Atención');
-  }
-
-  abrirEnvioAutomatico(): void {
-    this.alert.aviso('Las operaciones de envío automático y de prueba están deshabilitadas en esta vista solo lectura.', 'Atención');
-  }
-
-  abrirPruebaWhatsApp(): void {
-    this.alert.aviso('Las operaciones de envío automático y de prueba están deshabilitadas en esta vista solo lectura.', 'Atención');
   }
 }
