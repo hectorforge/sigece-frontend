@@ -1,0 +1,63 @@
+<h2 mat-dialog-title>
+  Notificaciones de {{ data.involucrado.nombreCompleto }}
+</h2>
+
+<mat-dialog-content class="contenido">
+  <p class="contexto">
+    Expediente <strong>{{ data.codigoCaso || '—' }}</strong>
+    · {{ data.notificaciones.length }}
+    {{ data.notificaciones.length === 1 ? 'notificación registrada' : 'notificaciones registradas' }}
+  </p>
+
+  @for (n of data.notificaciones; track n.id) {
+  <mat-expansion-panel class="panel-notificacion">
+    <mat-expansion-panel-header>
+      <mat-panel-title>
+        <mat-icon class="icono-tipo">send</mat-icon>
+        {{ tipoLabel(n.tipoNotificacion) }}
+      </mat-panel-title>
+      <mat-panel-description>
+        <span class="resumen">
+          {{ n.fechaEnvio ? (n.fechaEnvio | date: 'dd/MM/yyyy HH:mm') : 'Sin fecha de envío' }}
+          · <span class="estado" [class.estado-fallido]="n.estadoEnvio === 'FALLIDO'">{{ estadoLabel(n.estadoEnvio) }}</span>
+        </span>
+      </mat-panel-description>
+    </mat-expansion-panel-header>
+
+    <dl class="detalle">
+      <dt>Apoderado</dt>
+      <dd>{{ n.apoderadoNombre ?? '—' }}</dd>
+
+      <dt>Destino</dt>
+      <dd>{{ n.destino || '—' }}</dd>
+
+      <dt>Canal</dt>
+      <dd>{{ canalLabel(n.canal) }} · {{ n.origen === 'MANUAL' ? 'manual' : 'automática' }}</dd>
+
+      <dt>Asunto</dt>
+      <dd>{{ n.asunto || '—' }}</dd>
+
+      <dt>Mensaje</dt>
+      <dd class="mensaje">{{ n.mensaje || '—' }}</dd>
+
+      <dt>Intentos de envío</dt>
+      <dd>{{ n.intentosEnvio }}</dd>
+
+      <dt>Detalle del resultado</dt>
+      <dd>{{ n.detalleResultado || '—' }}</dd>
+
+      <dt>ID de transacción</dt>
+      <dd>{{ n.idTransaccionExterno || '—' }}</dd>
+
+      <dt>Registrada</dt>
+      <dd>{{ n.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+    </dl>
+  </mat-expansion-panel>
+  } @empty {
+  <p class="vacio">No hay notificaciones registradas para este involucrado.</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="acciones">
+  <button mat-button type="button" (click)="cerrar()">Cerrar</button>
+</mat-dialog-actions>

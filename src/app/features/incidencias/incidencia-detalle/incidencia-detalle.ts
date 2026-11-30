@@ -10,7 +10,6 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EstadoProgressBarComponent } from '../../../shared/estado-progress-bar/estado-progress-bar.component';
-import { EstadoTimelineComponent } from '../../../shared/estado-timeline/estado-timeline.component';
 import {
   Observable,
   catchError,
@@ -65,6 +64,7 @@ import { MotivoDialog } from '../../../shared/motivo-dialog/motivo-dialog';
 import { InvolucradoDialog } from '../involucrado-dialog/involucrado-dialog';
 import { EnviarNotificacionDialog } from '../../notificaciones/enviar-notificacion-dialog/enviar-notificacion-dialog';
 import type { EnviarNotificacionResultado } from '../../notificaciones/enviar-notificacion-dialog/enviar-notificacion-dialog';
+import { DetalleNotificacionesInvolucradoDialog } from '../../notificaciones/detalle-notificaciones-involucrado-dialog/detalle-notificaciones-involucrado-dialog';
 import { EvidenciaDialog } from '../evidencia-dialog/evidencia-dialog';
 import { AsignarResponsableDialog } from '../asignar-responsable-dialog/asignar-responsable-dialog';
 import { ReporteApi } from '../../../core/services/reporte-api';
@@ -102,7 +102,6 @@ function aOffsetDateTimeString(valor: Date | string | null | undefined): string 
     GravedadChip,
     EstadoChip,
     EstadoProgressBarComponent,
-    EstadoTimelineComponent,
   ],
   templateUrl: './incidencia-detalle.html',
   styleUrl: './incidencia-detalle.css',
@@ -303,6 +302,29 @@ export class IncidenciaDetalle {
         next: () => this.refrescar('Involucrado retirado', `${p.nombreCompleto} fue retirado del caso.`),
         error: (err) => this.alert.errorApi(err, undefined, 'No se pudo retirar al involucrado'),
       });
+  }
+
+  /**
+   * Detalle de las notificaciones registradas para un involucrado (Admin).
+   * Las notificaciones se filtran por el estudiante del involucrado dentro del
+   * expediente, que ya trae el historial completo del incidente.
+   */
+  verDetalleNotificaciones(p: InvolucradoResponseDto): void {
+    if (!p.estudianteId) {
+      this.alert.aviso('Este involucrado no es un estudiante registrado.', 'Atención');
+      return;
+    }
+
+    this.dialog.open(DetalleNotificacionesInvolucradoDialog, {
+      width: '700px',
+      data: {
+        involucrado: p,
+        codigoCaso: this.expediente()?.incidente?.codigoCaso,
+        notificaciones: (this.expediente()?.notificaciones ?? []).filter(
+          (n) => n.estudianteId === p.estudianteId
+        ),
+      },
+    });
   }
 
   async abrirEnvioInvolucrado(p: InvolucradoResponseDto): Promise<void> {

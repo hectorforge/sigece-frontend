@@ -93,6 +93,28 @@
         }
       </mat-form-field>
 
+      <!-- El backend exige una acción asociada para CITACION y ENTREVISTA -->
+      @if (requiereAccion) {
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Acción de seguimiento <span class="requerido">*</span></mat-label>
+        <mat-select formControlName="accionId" [disabled]="cargandoAcciones()">
+          @for (accion of acciones(); track accion.id) {
+          <mat-option [value]="accion.id">
+            {{ accion.tipoAccion.replaceAll('_', ' ') }} — {{ accion.descripcion }}
+          </mat-option>
+          }
+        </mat-select>
+        @if (form.get('accionId')?.hasError('required') && form.get('accionId')?.touched) {
+          <mat-error>Debe seleccionar una acción de seguimiento</mat-error>
+        }
+        @if (cargandoAcciones()) {
+          <mat-hint>Cargando acciones del expediente…</mat-hint>
+        } @else if (acciones().length === 0) {
+          <mat-hint class="sin-apoderados">El expediente no tiene acciones de seguimiento registradas.</mat-hint>
+        }
+      </mat-form-field>
+      }
+
       <!-- Parámetros que la plantilla toma automáticamente del expediente -->
       @for (param of parametrosAuto(); track param.clave) {
         <mat-form-field appearance="outline" class="w-full">

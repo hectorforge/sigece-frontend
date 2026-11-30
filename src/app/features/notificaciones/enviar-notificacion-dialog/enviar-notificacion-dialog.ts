@@ -11,19 +11,15 @@ import { MatSelectModule } from '@angular/material/select';
 import { NotificacionApi } from '../../../core/services/notificacion-api';
 import { ApoderadoApi } from '../../../core/services/apoderado-api';
 import { IncidenteApi } from '../../../core/services/incidente-api';
+import { AccionSeguimientoApi } from '../../../core/services/accion-seguimiento-api';
 import { AlertService } from '../../../core/services/alert.service';
 import {
   NotificacionIncidenteRequestDto,
   NotificacionPruebaRequestDto,
 } from '../../../core/models/dtos/notificaciones';
-import {
-  ApoderadoResponseDto,
-} from '../../../core/models/dtos/apoderados';
+import { AccionSeguimientoResponseDto } from '../../../core/models/dtos/seguimiento';
 import { ApoderadoResponseDto as ApoderadoDto } from '../../../core/models/dtos/apoderados';
 import {
-  CANALES_NOTIFICACION,
-  CANAL_NOTIFICACION_LABELS,
-  CanalNotificacion,
   TIPOS_NOTIFICACION,
   TIPO_NOTIFICACION_LABELS,
   TipoNotificacion,
@@ -85,11 +81,11 @@ export class EnviarNotificacionDialog implements OnInit {
   private readonly notificacionApi = inject(NotificacionApi);
   private readonly apoderadoApi = inject(ApoderadoApi);
   private readonly incidenteApi = inject(IncidenteApi);
+  private readonly accionApi = inject(AccionSeguimientoApi);
   private readonly alert = inject(AlertService);
 
   readonly modoPrueba = !!this.data?.modoPrueba;
 
-  readonly canales = CANALES_NOTIFICACION;
   readonly tiposNotificacion = TIPOS_NOTIFICACION;
 
   /**
@@ -136,7 +132,6 @@ export class EnviarNotificacionDialog implements OnInit {
   /** Parámetros que se completan automáticamente (estudiante y código de caso). */
   readonly parametrosAuto = signal<ParametroAuto[]>([]);
 
-  readonly canalLabel = (c: string) => CANAL_NOTIFICACION_LABELS[c as never];
   readonly tipoLabel = (t: string) => TIPO_NOTIFICACION_LABELS[t as never];
 
   readonly enviando = signal(false);
@@ -144,6 +139,10 @@ export class EnviarNotificacionDialog implements OnInit {
   /** Apoderados del estudiante seleccionado */
   readonly apoderados = signal<ApoderadoDto[]>([]);
   readonly cargandoApoderados = signal(false);
+
+  /** Acciones de seguimiento del expediente (requeridas por CITACION y ENTREVISTA). */
+  readonly acciones = signal<AccionSeguimientoResponseDto[]>([]);
+  readonly cargandoAcciones = signal(false);
 
   /* Mensajes exactos del Backend, usados en los mat-error del template. */
   readonly msg = VALIDATION_MESSAGES.notificacion;
@@ -153,7 +152,8 @@ export class EnviarNotificacionDialog implements OnInit {
     estudianteId: [this.data?.estudianteId ?? null as number | null, [Validators.required]],
     apoderadoId: [null as number | null, [Validators.required]],
     tipoNotificacion: ['COMUNICADO_GENERAL', [Validators.required]],
-    asunto: [''],
+    accionId: [null as number | null],
+    asunto: ['', [Validators.maxLength(150)]],
   }) as any;
 
   /* Formulario de mensaje de prueba por WhatsApp (solo Administrador). */
@@ -165,6 +165,12 @@ export class EnviarNotificacionDialog implements OnInit {
 
   get esManual(): boolean {
     return !this.modoPrueba && !!this.data?.incidenteId;
+  }
+
+  /** El backend exige una acción asociada para CITACION y ENTREVISTA. */
+  get requiereAccion(): boolean {
+    const tipo = this.form.get('tipoNotificacion')?.value;
+    return tipo === 'CITACION' || tipo === 'ENTREVISTA';
   }
 
   ngOnInit(): void {
@@ -181,6 +187,28 @@ export class EnviarNotificacionDialog implements OnInit {
 
     // Cargar los apoderados del estudiante del involucrado que abrió el diálogo.
     this.cargarApoderadosDelInvolucrado();
+
+    // Cargar las acciones del expediente para asociarlas a citaciones/entrevistas.
+    this.cargarAcciones();
+  }
+
+  private cargarAcciones(): void {
+    const incidenteId = this.data?.incidenteId;
+    if (!incidenteId) {
+      return;
+    }
+
+    this.cargandoAcciones.set(true);
+    this.accionApi.listarPorIncidente(incidenteId).subscribe({
+      next: (data) => {
+        this.acciones.set(data ?? []);
+        this.cargandoAcciones.set(false);
+      },
+      error: () => {
+        this.acciones.set([]);
+        this.cargandoAcciones.set(false);
+      },
+    });
   }
 
   /**
@@ -274,6 +302,16 @@ export class EnviarNotificacionDialog implements OnInit {
       );
     }
 
+    // CITACION y ENTREVISTA requieren accionId (chk_notif_accion_requerida).
+    const accionControl = this.form.get('accionId');
+    if (this.requiereAccion) {
+      accionControl?.setValidators([Validators.required]);
+    } else {
+      accionControl?.clearValidators();
+      accionControl?.setValue(null);
+    }
+    accionControl?.updateValueAndValidity();
+
     this.parametros.set(editables);
     this.actualizarParametrosAuto(tipo);
   }
@@ -340,6 +378,7 @@ export class EnviarNotificacionDialog implements OnInit {
       apoderadoId: this.form.get('apoderadoId')!.value || undefined,
       tipoNotificacion: this.form.get('tipoNotificacion')!.value! as TipoNotificacion,
       codigoPlantilla: this.form.get('tipoNotificacion')!.value as string,
+      accionId: this.form.get('accionId')!.value || undefined,
       variables: this.construirVariables(),
       asunto: this.form.get('asunto')!.value || undefined,
     };

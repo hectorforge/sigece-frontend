@@ -257,8 +257,32 @@
       </ng-container>
 
       <ng-container matColumnDef="acciones">
-        <th mat-header-cell *matHeaderCellDef></th>
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
         <td mat-cell *matCellDef="let p" class="text-right">
+          @if (esAdmin && p.estudianteId) {
+          <button
+            mat-icon-button
+            color="accent"
+            matTooltip="Ver el detalle de las notificaciones de este involucrado"
+            title="Ver detalle de notificaciones"
+            (click)="verDetalleNotificaciones(p)"
+          >
+            <mat-icon>visibility</mat-icon>
+          </button>
+          }
+
+          @if (p.estudianteId && (esAdmin || esTutor)) {
+          <button
+            mat-icon-button
+            color="primary"
+            matTooltip="Enviar notificación al apoderado"
+            title="Enviar notificación al apoderado"
+            (click)="abrirEnvioInvolucrado(p)"
+          >
+            <mat-icon>send</mat-icon>
+          </button>
+          }
+
           @if (esTutor && e.incidente.estado !== 'CERRADO') {
           <button mat-icon-button color="warn" title="Retirar del caso" (click)="retirar(p)">
             <mat-icon>person_remove</mat-icon>

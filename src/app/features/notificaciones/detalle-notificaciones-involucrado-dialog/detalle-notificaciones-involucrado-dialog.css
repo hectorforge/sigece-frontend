@@ -1,0 +1,68 @@
+.contenido {
+  min-width: min(620px, 80vw);
+  padding-top: 4px !important;
+}
+
+.contexto {
+  margin: 0 0 16px;
+  color: var(--sigece-color-text-muted, #64748b);
+  font-size: 0.9rem;
+}
+
+.panel-notificacion {
+  margin-bottom: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.icono-tipo {
+  margin-right: 10px;
+  color: #1565c0;
+}
+
+.resumen {
+  color: var(--sigece-color-text-muted, #64748b);
+  font-size: 0.85rem;
+}
+
+.estado {
+  font-weight: 600;
+  color: #15803d;
+}
+
+.estado-fallido {
+  color: #b91c1c;
+}
+
+.detalle {
+  display: grid;
+  grid-template-columns: 165px 1fr;
+  gap: 10px 14px;
+  margin: 8px 0 4px;
+  font-size: 0.9rem;
+}
+
+.detalle dt {
+  color: var(--sigece-color-text-muted, #64748b);
+  font-weight: 600;
+}
+
+.detalle dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mensaje {
+  white-space: pre-wrap;
+}
+
+.vacio {
+  padding: 28px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.acciones {
+  justify-content: flex-end;
+  padding: 8px 24px 16px !important;
+}
