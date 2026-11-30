@@ -13,8 +13,11 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+
+const MAX_ARCHIVO_BYTES = 15 * 1024 * 1024;
 
 export interface CampoAccion {
   nombre: string;
@@ -43,6 +46,7 @@ export interface AccionData {
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
+    MatIconModule,
   ],
   templateUrl: './accion-dialog.html',
   styleUrl: './accion-dialog.css',
@@ -53,6 +57,9 @@ export class AccionDialog {
 
   /** Nombre del archivo seleccionado por campo (solo para tipo "archivo"). */
   archivoNombre: Record<string, string> = {};
+
+  /** Error de validación del archivo seleccionado, por campo. */
+  archivoError: Record<string, string> = {};
 
   form = new FormGroup(
     Object.fromEntries(
@@ -112,13 +119,24 @@ export class AccionDialog {
   onArchivo(event: Event, nombre: string): void {
     const input = event.target as HTMLInputElement;
     const archivo = input.files && input.files.length > 0 ? input.files[0] : null;
-
     const control = this.form.get(nombre);
+
+    if (archivo && archivo.size > MAX_ARCHIVO_BYTES) {
+      input.value = '';
+      control?.setValue('');
+      control?.markAsTouched();
+      control?.updateValueAndValidity();
+      this.archivoNombre[nombre] = '';
+      this.archivoError[nombre] = 'El archivo supera el tamaño máximo de 15 MB.';
+      return;
+    }
+
+    this.archivoError[nombre] = '';
     control?.setValue(archivo as unknown as string);
     control?.markAsTouched();
     control?.updateValueAndValidity();
 
-    this.archivoNombre[nombre] = archivo ? archivo.name : "";
+    this.archivoNombre[nombre] = archivo ? archivo.name : '';
   }
 
   aceptar(): void {

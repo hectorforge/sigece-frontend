@@ -6,14 +6,27 @@
       @if (c.tipo === 'archivo') {
         <div class="archivo">
           <label class="archivo-label" [for]="'archivo-' + c.nombre">{{ c.etiqueta }}</label>
-          <input
-            [id]="'archivo-' + c.nombre"
-            type="file"
-            [accept]="c.accept ?? ''"
-            (change)="onArchivo($event, c.nombre)"
-          />
-          @if (archivoNombre[c.nombre]) {
-            <span class="archivo-nombre">{{ archivoNombre[c.nombre] }}</span>
+          <label class="archivo-zona" [for]="'archivo-' + c.nombre">
+            <input
+              class="archivo-input"
+              [id]="'archivo-' + c.nombre"
+              type="file"
+              [accept]="c.accept ?? ''"
+              (change)="onArchivo($event, c.nombre)"
+            />
+            <span class="archivo-icono">
+              <mat-icon>{{ archivoNombre[c.nombre] ? 'check_circle' : 'upload_file' }}</mat-icon>
+            </span>
+            <span class="archivo-texto">
+              <strong>{{ archivoNombre[c.nombre] || 'Haz clic para seleccionar un archivo' }}</strong>
+              <small>
+                {{ archivoNombre[c.nombre] ? 'Listo para adjuntar' : (c.accept ? 'Formatos admitidos: ' + c.accept : 'Tamaño máximo: 15 MB') }}
+              </small>
+            </span>
+            <span class="archivo-accion">{{ archivoNombre[c.nombre] ? 'Cambiar' : 'Examinar' }}</span>
+          </label>
+          @if (archivoError[c.nombre]) {
+            <span class="archivo-error">{{ archivoError[c.nombre] }}</span>
           }
           @if (form.get(c.nombre)?.hasError('required')) {
             <mat-error>{{ c.etiqueta }} es obligatorio</mat-error>

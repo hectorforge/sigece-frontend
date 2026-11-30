@@ -18,6 +18,7 @@ import {
   AdjuntoResponseDto,
   AdjuntoUrlResponseDto,
   AsignarResponsableRequestDto,
+  BitacoraEstadoIncidenteResponseDto,
   CambiarEstadoRequestDto,
   CasoPendienteResponseDto,
   CerrarCasoRequestDto,
@@ -115,6 +116,13 @@ export class IncidenteApi {
   transiciones(incidenteId: string): Observable<EstadoIncidente[]> {
     return this.http
       .get<ApiResponse<EstadoIncidente[]>>(`${this.base}/${incidenteId}/transiciones`)
+      .pipe(map((r) => r.data ?? []));
+  }
+
+  /** GET /api/v1/incidentes/{id}/bitacora-estados - Bitácora de estados del expediente */
+  bitacoraEstados(incidenteId: string): Observable<BitacoraEstadoIncidenteResponseDto[]> {
+    return this.http
+      .get<ApiResponse<BitacoraEstadoIncidenteResponseDto[]>>(`${this.base}/${incidenteId}/bitacora-estados`)
       .pipe(map((r) => r.data ?? []));
   }
 

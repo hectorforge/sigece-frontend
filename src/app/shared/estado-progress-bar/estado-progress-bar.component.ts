@@ -6,6 +6,14 @@ interface EntradaHistorial {
   estadoNuevo: string;
 }
 
+/** Forma que envía la bitácora de estados del backend (V7). */
+interface EntradaBitacora {
+  fechaInicio: string;
+  estado: string;
+  fechaInicioFormato?: string | null;
+  motivo?: string | null;
+}
+
 interface PasoEstado {
   codigo: string;
   etiqueta: string;
@@ -42,6 +50,7 @@ const formatoFecha = new Intl.DateTimeFormat('es-PE', {
 })
 export class EstadoProgressBarComponent implements OnChanges {
   @Input() historial: EntradaHistorial[] | null | undefined = null;
+  @Input() bitacora: EntradaBitacora[] | null | undefined = null;
   @Input() incidenteEstado: string | null | undefined = null;
   @Input() fechaRegistro: string | null | undefined = null;
 
@@ -52,8 +61,14 @@ export class EstadoProgressBarComponent implements OnChanges {
   }
 
   private construirPasos(): PasoEstado[] {
-    // Orden cronológico: así la primera entrada de cada estado es la primera vez real
-    const historial = [...(this.historial ?? [])].sort(
+    // Orden cronológico: así la primera entrada de cada estado es la primera vez real.
+    // Se prefiere la bitácora nueva (V7); si aún no hay datos se usa el historial anterior.
+    const bitacora: EntradaHistorial[] = (this.bitacora ?? []).map((b) => ({
+      fechaCambio: b.fechaInicio,
+      estadoNuevo: b.estado,
+    }));
+    const origen = bitacora.length > 0 ? bitacora : (this.historial ?? []);
+    const historial = [...origen].sort(
       (a, b) => new Date(a.fechaCambio).getTime() - new Date(b.fechaCambio).getTime()
     );
     const indiceActual = ESTADOS.findIndex(e => e.codigo === this.incidenteEstado);

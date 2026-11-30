@@ -81,6 +81,7 @@
 <div class="expediente-contenido">
   <app-estado-progress-bar
     [historial]="e.incidente.historialEstado"
+    [bitacora]="e.bitacoraEstados"
     [incidenteEstado]="e.incidente.estado"
     [fechaRegistro]="e.incidente.fechaRegistro"
   />
@@ -195,7 +196,15 @@
       </dd>
 
       <dt>Acta</dt>
-      <dd class="texto">{{ e.incidente.actaCierre }}</dd>
+      <dd class="texto">
+        @if (esActaDocumento(e.incidente.actaCierre)) {
+        <button mat-button color="primary" (click)="descargarActaCierre()">
+          <mat-icon>description</mat-icon> {{ nombreActa(e.incidente.actaCierre) }}
+        </button>
+        } @else {
+          {{ e.incidente.actaCierre }}
+        }
+      </dd>
 
       <dt>Conclusiones</dt>
       <dd class="texto">{{ e.incidente.conclusionesFinales }}</dd>
@@ -446,8 +455,8 @@
     </table>
   </mat-tab>
 
-  <!-- Pestaña: Notificaciones (CU18: Solo Admin y Tutor) -->
-  @if (esAdmin || esTutor) {
+  <!-- Pestaña: Notificaciones (Admin, Tutor y Psicólogo) -->
+  @if (puedeVerNotificaciones) {
   <mat-tab [label]="'Notificaciones (' + e.notificaciones.length + ')'">
     <table mat-table [dataSource]="e.notificaciones">
       <ng-container matColumnDef="tipo">

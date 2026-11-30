@@ -129,7 +129,7 @@ export class IncidenciaDetalle {
   readonly puedeEliminarEvidencia = this.esAdmin || this.esTutor;
   readonly puedeVerificarIntegridad = this.esAdmin || this.esPsicologo;
   readonly puedeRegistrarSeguimiento = this.esPsicologo;
-  readonly puedeVerNotificaciones = this.esAdmin || this.esTutor;
+  readonly puedeVerNotificaciones = this.esAdmin || this.esTutor || this.esPsicologo;
   readonly puedeAsignarResponsable = this.esAdmin;
 
   readonly columnasInvolucrados: string[] = [

@@ -68,6 +68,19 @@ export interface IncidenteExpedienteResponseDto {
   seguimiento: AccionSeguimientoResponseDto[];
   evidencias: AdjuntoResponseDto[];
   notificaciones: NotificacionResponseDto[];
+  bitacoraEstados?: BitacoraEstadoIncidenteResponseDto[] | null;
+}
+
+/** Entrada de la bitácora de estados del expediente. */
+export interface BitacoraEstadoIncidenteResponseDto {
+  id: number;
+  estado: string;
+  fechaInicio: string;
+  fechaFin: string | null;
+  usuarioCambio: number | null;
+  usuarioCambioNombre: string | null;
+  motivo: string | null;
+  fechaInicioFormato: string | null;
 }
 
 /** Criterios de búsqueda y paginación para listar incidentes. */
