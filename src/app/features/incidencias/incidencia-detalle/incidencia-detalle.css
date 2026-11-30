@@ -81,9 +81,22 @@
     margin-right: 4px;
   }
   
+  /* El cuerpo de cada pestaña debe poder desplazarse hasta el final sin cortar
+     la última tarjeta del historial. */
+  :host ::ng-deep .mat-mdc-tab-body-content {
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: 16px;
+  }
+
+  .expediente-contenido {
+    padding-bottom: 20px;
+  }
+
   /* Pestaña Responsable */
   .responsable-tab-container {
-    padding: 24px 4px;
+    padding: 24px 4px 32px;
   }
   
   .card-responsable {
@@ -229,7 +242,8 @@
   /* Historial de responsables y de gravedad */
   .historial {
     margin-top: 24px;
-    padding: 16px 20px;
+    margin-bottom: 16px;
+    padding: 16px 20px 24px;
     background-color: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 12px;

@@ -1,5 +1,7 @@
 :host {
   display: block;
+  /* Evita que la última fecha/etiqueta del recorrido quede cortada. */
+  padding-bottom: 12px;
 }
 
 .stepper {
@@ -10,6 +12,7 @@
   --color-texto-suave: #6b7280;
 
   margin: 8px 0 16px;
+  padding-bottom: 8px;
 }
 
 .pasos {
