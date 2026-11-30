@@ -69,6 +69,8 @@ export interface IncidenteExpedienteResponseDto {
   evidencias: AdjuntoResponseDto[];
   notificaciones: NotificacionResponseDto[];
   bitacoraEstados?: BitacoraEstadoIncidenteResponseDto[] | null;
+  historialAsignaciones?: HistorialAsignacionResponsableResponseDto[] | null;
+  historialGravedades?: HistorialGravedadIncidenteResponseDto[] | null;
 }
 
 /** Entrada de la bitácora de estados del expediente. */
@@ -81,6 +83,32 @@ export interface BitacoraEstadoIncidenteResponseDto {
   usuarioCambioNombre: string | null;
   motivo: string | null;
   fechaInicioFormato: string | null;
+}
+
+/** Entrada del historial de responsables del expediente. */
+export interface HistorialAsignacionResponsableResponseDto {
+  id: number;
+  responsableAnteriorId: number | null;
+  responsableAnteriorNombre: string | null;
+  responsableNuevoId: number;
+  responsableNuevoNombre: string | null;
+  usuarioCambio: number | null;
+  usuarioCambioNombre: string | null;
+  motivo: string | null;
+  fechaCambio: string;
+  fechaCambioFormato: string | null;
+}
+
+/** Entrada del historial de gravedad del expediente. */
+export interface HistorialGravedadIncidenteResponseDto {
+  id: number;
+  gravedadAnterior: Gravedad;
+  gravedadNueva: Gravedad;
+  justificacion: string;
+  usuarioCambio: number | null;
+  usuarioCambioNombre: string | null;
+  fechaCambio: string;
+  fechaCambioFormato: string | null;
 }
 
 /** Criterios de búsqueda y paginación para listar incidentes. */

@@ -141,6 +141,30 @@
         }
       </div>
       }
+
+      @if (e.historialAsignaciones?.length) {
+      <section class="historial">
+        <h4 class="historial-titulo">
+          <mat-icon>history</mat-icon> Historial de responsables
+        </h4>
+        @for (h of e.historialAsignaciones; track h.id) {
+        <div class="historial-item">
+          <div class="historial-cambio">
+            <strong>{{ h.responsableAnteriorNombre || 'Sin asignar' }}</strong>
+            <mat-icon>arrow_forward</mat-icon>
+            <strong>{{ h.responsableNuevoNombre || '—' }}</strong>
+          </div>
+          <div class="historial-detalle">
+            <span>{{ h.fechaCambioFormato || (h.fechaCambio | date: 'dd/MM/yyyy HH:mm') }}</span>
+            <span>· Asignado por {{ h.usuarioCambioNombre || 'registro histórico' }}</span>
+          </div>
+          @if (h.motivo) {
+          <p class="historial-observacion">Motivo: {{ h.motivo }}</p>
+          }
+        </div>
+        }
+      </section>
+      }
     </div>
   </mat-tab>
 
@@ -210,6 +234,31 @@
       <dd class="texto">{{ e.incidente.conclusionesFinales }}</dd>
       }
     </dl>
+
+    @if (e.historialGravedades?.length) {
+    <section class="historial">
+      <h4 class="historial-titulo">
+        <mat-icon>trending_up</mat-icon> Historial de gravedad
+      </h4>
+      @for (h of e.historialGravedades; track h.id) {
+      <div class="historial-item">
+        <div class="historial-cambio">
+          <app-gravedad-chip [valor]="h.gravedadAnterior" />
+          <mat-icon>arrow_forward</mat-icon>
+          <app-gravedad-chip [valor]="h.gravedadNueva" />
+        </div>
+        <div class="historial-detalle">
+          <span>{{ h.fechaCambioFormato || (h.fechaCambio | date: 'dd/MM/yyyy HH:mm') }}</span>
+          <span>· Registrado por {{ h.usuarioCambioNombre || 'registro histórico' }}</span>
+        </div>
+        <p class="historial-observacion">
+          {{ h.gravedadAnterior === h.gravedadNueva ? 'Clasificación inicial:' : 'Justificación:' }}
+          {{ h.justificacion }}
+        </p>
+      </div>
+      }
+    </section>
+    }
   </mat-tab>
 
   <mat-tab [label]="'Involucrados (' + e.involucrados.length + ')'">
